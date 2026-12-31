@@ -189,13 +189,12 @@ export async function updateEquipment({
   payload: {
     name: string;
     serialNumber?: string | null;
-    category?: string;
-    currentQuantity: number;
+    category?: string | null;
     minThreshold: number;
     unit: string;
     lastServiceDate: string | null;
     nextServiceDate: string | null;
-    status: EquipmentStatus;
+    status?: EquipmentStatus;
   };
 }): Promise<Equipment> {
   const { data } = await api.patch<Equipment>(

@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { router, Redirect } from "expo-router";
 import { ActivityIndicator, Text } from "react-native";
 import { z } from "zod";
@@ -6,12 +8,19 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Screen } from "@/components/ui/Screen";
-import { ChoiceField, DateField, getApiErrorMessage } from "@/components/inventory/InventoryComponents";
+import {
+  DatePickerField,
+  getApiErrorMessage,
+  SelectField,
+  showInventoryErrorToast,
+} from "@/components/inventory/InventoryComponents";
 import { InventoryPageHeader } from "@/components/InventoryPageHeader";
 import { useChemical, useCreateChemical, useUpdateChemical } from "@/hooks/inventory";
 import { useAuthStore } from "@/store/auth.store";
+import { showToast } from "@/store/toast.store";
 import { colors } from "@/theme/colors";
 import { isValidDateKey, isValidInventoryNumber } from "@/lib/inventory-validation";
+import { dateKeyInEAT } from "@/lib/inventory-dates";
 
 const units = ["g", "mL", "L", "mol"] as const;
 const numberField = (label: string, minimum: number) =>
@@ -24,7 +33,7 @@ const dateField = z.string().nullable().refine(
   "Enter a valid date",
 );
 
-const schema = z.object({
+const detailsSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(150),
   formula: z.string().trim().max(50, "Formula must not exceed 50 characters"),
   unit: z.enum(units),
@@ -32,6 +41,19 @@ const schema = z.object({
   minThreshold: numberField("Minimum threshold", 0),
   expiryDate: dateField,
 });
+const createSchema = detailsSchema.extend({
+  currentQuantity: numberField("Current quantity", Number.MIN_VALUE),
+}).superRefine((values, context) => {
+  if (values.expiryDate && values.expiryDate < dateKeyInEAT()) {
+    context.addIssue({
+      code: "custom",
+      path: ["expiryDate"],
+      message: "Expiry date cannot be in the past.",
+    });
+  }
+});
+const editSchema = detailsSchema;
+type ChemicalFormValues = z.infer<typeof detailsSchema>;
 
 export function ChemicalFormScreen({ id }: { id?: string }) {
   const role = useAuthStore((state) => state.user?.role);
@@ -39,28 +61,48 @@ export function ChemicalFormScreen({ id }: { id?: string }) {
   const create = useCreateChemical();
   const update = useUpdateChemical();
   const mutation = id ? update : create;
-  const [name, setName] = useState("");
-  const [formula, setFormula] = useState("");
-  const [unit, setUnit] = useState<(typeof units)[number]>("g");
-  const [currentQuantity, setCurrentQuantity] = useState("0");
-  const [minThreshold, setMinThreshold] = useState("0");
-  const [expiryDate, setExpiryDate] = useState<string | null>(null);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+  } = useForm<ChemicalFormValues>({
+    resolver: zodResolver(id ? editSchema : createSchema),
+    defaultValues: {
+      name: "",
+      formula: "",
+      unit: "g",
+      currentQuantity: "0",
+      minThreshold: "0",
+      expiryDate: null,
+    },
+  });
+  const selectedUnit = watch("unit");
 
   useEffect(() => {
     if (!query.data || !id) return;
-    setName(query.data.name);
-    setFormula(query.data.formula ?? "");
-    setUnit(units.includes(query.data.unit as (typeof units)[number])
-      ? (query.data.unit as (typeof units)[number])
-      : "g");
-    setCurrentQuantity(String(query.data.currentQuantity));
-    setMinThreshold(String(query.data.minThreshold));
-    setExpiryDate(query.data.expiryDate?.slice(0, 10) ?? null);
-  }, [id, query.data]);
+    reset({
+      name: query.data.name,
+      formula: query.data.formula ?? "",
+      unit: units.includes(query.data.unit as (typeof units)[number])
+        ? (query.data.unit as (typeof units)[number])
+        : "g",
+      currentQuantity: String(query.data.currentQuantity),
+      minThreshold: String(query.data.minThreshold),
+      expiryDate: query.data.expiryDate?.slice(0, 10) ?? null,
+    });
+  }, [id, query.data, reset]);
 
   if (role !== "technician") {
-    return <Redirect href={"/(app)/inventory/chemicals" as never} />;
+    return (
+      <Redirect
+        href={
+          (id
+            ? `/(app)/inventory/chemicals/${id}`
+            : "/(app)/inventory/chemicals") as never
+        }
+      />
+    );
   }
   if (id && query.isLoading) {
     return <Screen><ActivityIndicator color={colors.primaryLight} /></Screen>;
@@ -77,24 +119,10 @@ export function ChemicalFormScreen({ id }: { id?: string }) {
     );
   }
   if (id && query.data && !query.data.isActive) {
-    return <Redirect href={"/(app)/inventory/chemicals" as never} />;
+    return <Redirect href={`/(app)/inventory/chemicals/${id}` as never} />;
   }
 
-  function submit() {
-    const parsed = schema.safeParse({
-      name,
-      formula,
-      unit,
-      currentQuantity,
-      minThreshold,
-      expiryDate,
-    });
-    if (!parsed.success) {
-      setErrors(Object.fromEntries(parsed.error.issues.map((issue) => [String(issue.path[0]), issue.message])));
-      return;
-    }
-    setErrors({});
-    const values = parsed.data;
+  function onSubmit(values: ChemicalFormValues) {
     if (id) {
       update.mutate(
         {
@@ -107,7 +135,14 @@ export function ChemicalFormScreen({ id }: { id?: string }) {
             expiry_date: values.expiryDate,
           },
         },
-        { onSuccess: () => router.replace(`/(app)/inventory/chemicals/${id}` as never) },
+        {
+          onSuccess: () => {
+            showToast("Chemical details updated.");
+            router.replace(`/(app)/inventory/chemicals/${id}` as never);
+          },
+          onError: (error) =>
+            showInventoryErrorToast(error, "Could not update chemical."),
+        },
       );
       return;
     }
@@ -120,56 +155,116 @@ export function ChemicalFormScreen({ id }: { id?: string }) {
         minThreshold: Number(values.minThreshold),
         expiryDate: values.expiryDate,
       },
-      { onSuccess: () => router.replace("/(app)/inventory/chemicals" as never) },
+      {
+        onSuccess: () => {
+          showToast("Chemical created.");
+          router.replace("/(app)/inventory/chemicals" as never);
+        },
+        onError: (error) =>
+          showInventoryErrorToast(error, "Could not create chemical."),
+      },
     );
   }
 
   return (
     <Screen scroll keyboard>
       <InventoryPageHeader title={id ? "Edit chemical" : "Add chemical"} />
-      {id ? (
+      {!id ? (
         <Text className="mb-4 text-sm text-slate-400">
-          Stock quantity changes are recorded through Restock.
+          Add a chemical and record its initial stock.
+        </Text>
+      ) : query.data ? (
+        <Text className="mb-4 text-sm text-slate-400">
+          Current stock: {Number(query.data.currentQuantity).toLocaleString()} {query.data.unit}.
+          Use Restock to change stock quantity.
         </Text>
       ) : null}
-      <Input label="Name" value={name} onChangeText={setName} maxLength={150} error={errors.name} />
-      <Input
-        label="Formula (optional)"
-        value={formula}
-        onChangeText={setFormula}
-        maxLength={50}
-        autoCapitalize="none"
-        error={errors.formula}
+      <Controller
+        control={control}
+        name="name"
+        render={({ field, fieldState }) => (
+          <Input
+            label="Name"
+            value={field.value}
+            onChangeText={field.onChange}
+            maxLength={150}
+            error={fieldState.error?.message}
+          />
+        )}
       />
-      <ChoiceField label="Unit" value={unit} options={units} onChange={setUnit} />
+      <Controller
+        control={control}
+        name="formula"
+        render={({ field, fieldState }) => (
+          <Input
+            label="Formula (optional)"
+            value={field.value}
+            onChangeText={field.onChange}
+            maxLength={50}
+            autoCapitalize="none"
+            error={fieldState.error?.message}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="unit"
+        render={({ field }) => (
+          <SelectField
+            label="Unit"
+            value={field.value}
+            options={units}
+            onChange={field.onChange}
+          />
+        )}
+      />
       {!id ? (
-        <Input
-          label="Initial quantity"
-          value={currentQuantity}
-          onChangeText={setCurrentQuantity}
-          keyboardType="decimal-pad"
-          inputMode="decimal"
-          error={errors.currentQuantity}
+        <Controller
+          control={control}
+          name="currentQuantity"
+          render={({ field, fieldState }) => (
+            <Input
+              label={`Initial quantity (${selectedUnit})`}
+              value={field.value}
+              onChangeText={field.onChange}
+              keyboardType="decimal-pad"
+              inputMode="decimal"
+              error={fieldState.error?.message}
+            />
+          )}
         />
       ) : null}
-      <Input
-        label="Minimum threshold"
-        value={minThreshold}
-        onChangeText={setMinThreshold}
-        keyboardType="decimal-pad"
-        inputMode="decimal"
-        error={errors.minThreshold}
+      <Controller
+        control={control}
+        name="minThreshold"
+        render={({ field, fieldState }) => (
+          <Input
+            label={`Minimum threshold (${selectedUnit})`}
+            value={field.value}
+            onChangeText={field.onChange}
+            keyboardType="decimal-pad"
+            inputMode="decimal"
+            error={fieldState.error?.message}
+          />
+        )}
       />
-      <DateField
-        label="Expiry date"
-        value={expiryDate}
-        onChange={setExpiryDate}
-        error={errors.expiryDate}
+      <Controller
+        control={control}
+        name="expiryDate"
+        render={({ field, fieldState }) => (
+          <DatePickerField
+            label="Expiry date"
+            value={field.value}
+            onChange={field.onChange}
+            minimumDate={!id ? dateKeyInEAT() : undefined}
+            error={fieldState.error?.message}
+          />
+        )}
       />
       {mutation.isError ? (
         <Text className="mb-3 text-sm text-red-300">{getApiErrorMessage(mutation.error)}</Text>
       ) : null}
-      <Button onPress={submit} loading={mutation.isPending}>
+      <Button onPress={handleSubmit(onSubmit)} loading={mutation.isPending}>
         {id ? "Save changes" : "Add chemical"}
       </Button>
     </Screen>

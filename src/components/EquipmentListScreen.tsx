@@ -92,7 +92,7 @@ export function EquipmentListScreen() {
       {isTechnician ? (
         <Button
           className="mb-4"
-          onPress={() => router.push("/(app)/inventory/equipment/create" as never)}
+          onPress={() => router.push("/(app)/inventory/equipment/new" as never)}
         >
           + Add equipment
         </Button>

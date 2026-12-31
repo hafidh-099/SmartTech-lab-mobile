@@ -81,8 +81,18 @@ Teacher Bookings uses `GET /lab-bookings`, `GET /lab-bookings/:id`,
 teacher list/detail/cancel operations to the signed-in teacher. The native
 booking modal follows the web form's stock validation and duplicate-item merge
 behavior. Dean Bookings uses the same list/detail endpoints and can cancel
-pending or approved bookings. Approve, reject, and complete are technician-only
-backend actions, so the Dean screen does not expose them.
+pending or approved bookings with `PATCH /lab-bookings/:id/cancel` and a
+required `reason`. Approve, reject, and complete are technician-only backend
+actions, while rescheduling is Teacher-only, so the Dean screen does not expose
+those actions.
+
+Technician Bookings uses `GET /lab-bookings?page=&limit=&status=`,
+`GET /lab-bookings/:id`, `PATCH /lab-bookings/:id/approve` (`note` optional),
+`PATCH /lab-bookings/:id/reject` (`reason` required), and
+`PATCH /lab-bookings/:id/complete` (`deductInventory`, defaulting to `true`).
+The list filters and search use a fixed-height horizontal chip row. Technician
+cancel is unavailable to this role, and rescheduling is a teacher-only request
+via `PATCH /lab-bookings/:id/reschedule-request`, so neither action is shown.
 
 Dean Invitations uses `GET /invitations`, `POST /invitations`,
 `PATCH /invitations/:id/revoke`, and `DELETE /invitations/:id`. Invitation
@@ -90,11 +100,18 @@ creation accepts `role`, `expiresInDays`, and `maxUses`; custom expiry dates,
 notes, and delivery are not part of this mobile form.
 
 Inventory uses the shared `GET /chemicals` and `GET /equipment` API routes.
-Technician chemical actions include create, edit, restock, and deactivate;
-equipment actions include create, edit/status updates, quantity adjustments,
-and recording service. The backend has no equipment-delete endpoint, so the
-mobile app does not expose equipment deletion. Chemical deletion is a backend
-deactivation operation that preserves its inventory history.
+Technician chemical writes use `POST /chemicals`, `PATCH /chemicals/:id`,
+`POST /chemicals/:id/restock`, and `DELETE /chemicals/:id`. The delete route
+deactivates the chemical and preserves its history. Chemical edits send only
+detail fields (`min_threshold` and `expiry_date` use the backend DTO's names);
+stock changes use Restock only.
+
+Technician equipment writes use `POST /equipment`, `PATCH /equipment/:id`,
+and `PATCH /equipment/:id/adjust-quantity`; the detail edit omits stock and
+quantity changes use the separate adjustment endpoint. Recording service uses
+`POST /equipment/:id/service`. The backend has no equipment-delete endpoint,
+so the mobile app does not expose equipment deletion. Inventory write UI is
+restricted to technicians even where the backend also permits Dean writes.
 
 The technician Calculator tab opens a hub with three separate destinations:
 Solution Calculator, Unit Conversion, and Math Calculator. Those tools use local

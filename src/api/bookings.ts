@@ -129,3 +129,45 @@ export async function cancelBooking({
   );
   return data;
 }
+
+export async function approveBooking({
+  id,
+  note,
+}: {
+  id: string;
+  note?: string;
+}): Promise<Booking> {
+  const { data } = await api.patch<Booking>(
+    `/lab-bookings/${encodeURIComponent(id)}/approve`,
+    note ? { note } : {},
+  );
+  return data;
+}
+
+export async function rejectBooking({
+  id,
+  reason,
+}: {
+  id: string;
+  reason: string;
+}): Promise<Booking> {
+  const { data } = await api.patch<Booking>(
+    `/lab-bookings/${encodeURIComponent(id)}/reject`,
+    { reason },
+  );
+  return data;
+}
+
+export async function completeBooking({
+  id,
+  deductInventory,
+}: {
+  id: string;
+  deductInventory: boolean;
+}): Promise<Booking> {
+  const { data } = await api.patch<Booking>(
+    `/lab-bookings/${encodeURIComponent(id)}/complete`,
+    { deductInventory },
+  );
+  return data;
+}

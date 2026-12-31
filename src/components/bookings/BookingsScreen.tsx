@@ -5,9 +5,11 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
+  Switch,
   Text,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import type { Booking, BookingStatus } from "@/api/bookings";
 import { FilterChips } from "@/components/inventory/InventoryComponents";
@@ -17,9 +19,12 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Screen } from "@/components/ui/Screen";
 import {
+  useApproveBooking,
   useBookingDetails,
   useBookings,
   useCancelBooking,
+  useCompleteBooking,
+  useRejectBooking,
 } from "@/hooks/bookings";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { apiErrorMessage, showApiErrorToast } from "@/lib/api-errors";
@@ -45,8 +50,9 @@ export function BookingsScreen() {
   const role = useAuthStore((state) => state.user?.role);
   const isDean = role === "dean";
   const isTeacher = role === "teacher";
-  const allowed = isDean || isTeacher;
-  const queryRole = isDean ? "dean" : "teacher";
+  const isTechnician = role === "technician";
+  const allowed = isDean || isTeacher || isTechnician;
+  const queryRole = isDean ? "dean" : isTechnician ? "technician" : "teacher";
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<StatusFilter>("all");
   const [search, setSearch] = useState("");
@@ -59,7 +65,7 @@ export function BookingsScreen() {
     queryRole,
     {
       page,
-      limit: 100,
+      limit: isDean ? 20 : 100,
       ...(status === "all" ? {} : { status }),
     },
     allowed,
@@ -100,7 +106,7 @@ export function BookingsScreen() {
       <Screen>
         <Card>
           <Text className="font-semibold text-white">
-            Bookings are available to Deans and Teachers.
+            Bookings are available to lab staff and Teachers.
           </Text>
         </Card>
       </Screen>
@@ -127,15 +133,30 @@ export function BookingsScreen() {
         />
       }
     >
+      {isDean || isTechnician ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          onPress={() => {
+            if (router.canGoBack()) router.back();
+            else router.replace(homePath(role) as never);
+          }}
+          className="mb-3 h-10 w-10 items-center justify-center rounded-full bg-slate-800"
+        >
+          <Ionicons name="arrow-back" size={20} color={colors.text} />
+        </Pressable>
+      ) : null}
       <View className="mb-4 flex-row items-center justify-between">
         <View className="flex-1 pr-3">
           <Text className="text-2xl font-bold text-white">
             {isTeacher ? "My Bookings" : "Bookings"}
           </Text>
           <Text className="mt-1 text-sm text-slate-400">
-            {isTeacher
-              ? "Request and track your lab sessions."
-              : "Review bookings for your school."}
+            {isTechnician
+              ? "Review and manage lab session requests."
+              : isTeacher
+                ? "Request and track your lab sessions."
+                : "All laboratory session requests for your school."}
           </Text>
         </View>
         {isTeacher ? (
@@ -145,7 +166,7 @@ export function BookingsScreen() {
         ) : null}
       </View>
 
-      {isDean && status === "all" && query.data ? (
+      {(isDean || isTechnician) && status === "all" && query.data ? (
         <Card className="mb-4">
           <Text className="mb-2 text-sm font-medium text-slate-300">
             Status counts on this page
@@ -217,7 +238,8 @@ export function BookingsScreen() {
           <BookingCard
             key={booking.id}
             booking={booking}
-            isDean={isDean}
+            isTeacher={isTeacher}
+            isTechnician={isTechnician}
             onOpen={() => setDetailId(booking.id)}
             onCancel={() => setCancelTarget(booking)}
           />
@@ -249,6 +271,7 @@ export function BookingsScreen() {
       <BookingDetailModal
         bookingId={detailId}
         isDean={isDean}
+        isTechnician={isTechnician}
         onClose={() => setDetailId("")}
         onCancel={(booking) => {
           setDetailId("");
@@ -293,12 +316,14 @@ export function BookingsScreen() {
 
 function BookingCard({
   booking,
-  isDean,
+  isTeacher,
+  isTechnician,
   onOpen,
   onCancel,
 }: {
   booking: Booking;
-  isDean: boolean;
+  isTeacher: boolean;
+  isTechnician: boolean;
   onOpen: () => void;
   onCancel: () => void;
 }) {
@@ -316,7 +341,7 @@ function BookingCard({
           {booking.lab?.name ?? "Lab unavailable"} · {booking.className} ·{" "}
           {booking.studentCount} students
         </Text>
-        {isDean ? (
+        {!isTeacher ? (
           <Text className="mt-1 text-sm text-slate-400">
             Requested by {booking.teacher?.fullName ?? "Unknown"}
           </Text>
@@ -325,15 +350,21 @@ function BookingCard({
           {formatTimestamp(booking.startTime)} –{" "}
           {formatTimestamp(booking.endTime)}
         </Text>
-        <Text className="mt-2 text-xs text-slate-400">
-          {booking.items?.length ?? 0} requested item
-          {booking.items?.length === 1 ? "" : "s"} · {booking.priority}
-        </Text>
+        <View className="mt-2 flex-row flex-wrap items-center gap-2">
+          <Text className="text-xs text-slate-400">
+            {booking.items?.length ?? 0} requested item
+            {booking.items?.length === 1 ? "" : "s"}
+          </Text>
+          <Badge
+            label={booking.priority}
+            tone={booking.priority === "urgent" ? "amber" : "gray"}
+          />
+        </View>
         <Text className="mt-2 text-xs font-medium text-blue-300">
           View details
         </Text>
       </Pressable>
-      {canCancel(booking) ? (
+      {!isTechnician && canCancel(booking) ? (
         <Button className="mt-3" variant="danger" onPress={onCancel}>
           Cancel booking
         </Button>
@@ -345,11 +376,13 @@ function BookingCard({
 function BookingDetailModal({
   bookingId,
   isDean,
+  isTechnician,
   onClose,
   onCancel,
 }: {
   bookingId: string;
   isDean: boolean;
+  isTechnician: boolean;
   onClose: () => void;
   onCancel: (booking: Booking) => void;
 }) {
@@ -397,9 +430,10 @@ function BookingDetailModal({
               <>
                 <View className="mb-3 flex-row flex-wrap items-center gap-2">
                   <BookingStatusBadge status={booking.status} />
-                  {booking.priority === "urgent" ? (
-                    <Badge label="Urgent" tone="red" />
-                  ) : null}
+                  <Badge
+                    label={booking.priority}
+                    tone={booking.priority === "urgent" ? "amber" : "gray"}
+                  />
                 </View>
                 <Text className="mb-1 text-lg font-bold text-white">
                   {booking.title}
@@ -432,8 +466,14 @@ function BookingDetailModal({
                   label="Description"
                   value={booking.description || "—"}
                 />
+                <DetailLine
+                  label="Created"
+                  value={formatTimestamp(booking.createdAt)}
+                />
                 <Text className="mb-2 mt-4 text-base font-semibold text-white">
-                  Requested items
+                  Requested items ·{" "}
+                  {booking.items.filter((item) => item.chemicalId).length} chemicals ·{" "}
+                  {booking.items.filter((item) => item.equipmentId).length} equipment
                 </Text>
                 {booking.items?.length ? (
                   booking.items.map((item, index) => {
@@ -444,6 +484,10 @@ function BookingDetailModal({
                     const available =
                       item.chemical?.currentQuantity ??
                       item.equipment?.currentQuantity;
+                    const hasStockHint = available !== undefined;
+                    const isOverStock =
+                      hasStockHint &&
+                      Number(item.quantity) > Number(available);
                     return (
                       <Card
                         key={
@@ -452,14 +496,28 @@ function BookingDetailModal({
                         }
                         className="mb-2"
                       >
+                        <View className="mb-1 flex-row items-center">
+                          <Ionicons
+                            name={item.chemicalId ? "flask-outline" : "construct-outline"}
+                            size={17}
+                            color={colors.primaryLight}
+                          />
+                          <Text className="ml-2 text-xs uppercase text-slate-400">
+                            {item.chemicalId ? "Chemical" : "Equipment"}
+                          </Text>
+                        </View>
                         <Text className="font-medium text-white">{name}</Text>
-                        <Text className="mt-1 text-sm text-slate-300">
-                          {item.quantity} {item.unit} ·{" "}
-                          {item.chemicalId ? "Chemical" : "Equipment"}
-                          {available !== undefined
-                            ? ` · Available ${available} ${item.unit}`
-                            : ""}
+                        <Text
+                          className={`mt-1 text-sm ${isOverStock ? "text-red-300" : "text-slate-300"}`}
+                        >
+                          Requested {item.quantity} {item.unit} · Available{" "}
+                          {hasStockHint ? `${available} ${item.unit}` : "—"}
                         </Text>
+                        {isOverStock ? (
+                          <Text className="mt-1 text-xs text-red-300">
+                            Requested quantity exceeds current stock.
+                          </Text>
+                        ) : null}
                       </Card>
                     );
                   })
@@ -505,7 +563,7 @@ function BookingDetailModal({
                     ) : null}
                   </Card>
                 ) : null}
-                {canCancel(booking) ? (
+                {!isTechnician && canCancel(booking) ? (
                   <Button
                     className="mt-4"
                     variant="danger"
@@ -513,6 +571,12 @@ function BookingDetailModal({
                   >
                     {isDean ? "Cancel booking" : "Cancel my booking"}
                   </Button>
+                ) : null}
+                {isTechnician ? (
+                  <TechnicianBookingActions
+                    booking={booking}
+                    onSuccess={() => void query.refetch()}
+                  />
                 ) : null}
               </>
             ) : null}
@@ -529,6 +593,229 @@ function DetailLine({ label, value }: { label: string; value: string }) {
       <Text className="text-xs uppercase text-slate-500">{label}</Text>
       <Text className="mt-1 text-sm text-slate-100">{value}</Text>
     </View>
+  );
+}
+
+type TechnicianAction = "approve" | "reject" | "complete";
+
+function TechnicianBookingActions({
+  booking,
+  onSuccess,
+}: {
+  booking: Booking;
+  onSuccess: () => void;
+}) {
+  const [action, setAction] = useState<TechnicianAction | null>(null);
+  const [note, setNote] = useState("");
+  const [reason, setReason] = useState("");
+  const [deductInventory, setDeductInventory] = useState(true);
+  const [validationError, setValidationError] = useState("");
+  const approveMutation = useApproveBooking();
+  const rejectMutation = useRejectBooking();
+  const completeMutation = useCompleteBooking();
+  const mutation =
+    action === "approve"
+      ? approveMutation
+      : action === "reject"
+        ? rejectMutation
+        : completeMutation;
+  const mutationError = mutation.isError
+    ? apiErrorMessage(mutation.error, "Could not update booking.")
+    : undefined;
+
+  useEffect(() => {
+    if (approveMutation.isError) {
+      showApiErrorToast(approveMutation.error, "Could not approve booking.");
+    }
+  }, [approveMutation.error, approveMutation.isError]);
+  useEffect(() => {
+    if (rejectMutation.isError) {
+      showApiErrorToast(rejectMutation.error, "Could not reject booking.");
+    }
+  }, [rejectMutation.error, rejectMutation.isError]);
+  useEffect(() => {
+    if (completeMutation.isError) {
+      showApiErrorToast(completeMutation.error, "Could not complete booking.");
+    }
+  }, [completeMutation.error, completeMutation.isError]);
+
+  function openAction(nextAction: TechnicianAction) {
+    approveMutation.reset();
+    rejectMutation.reset();
+    completeMutation.reset();
+    setNote("");
+    setReason("");
+    setValidationError("");
+    setDeductInventory(true);
+    setAction(nextAction);
+  }
+
+  function closeAction() {
+    if (mutation.isPending) return;
+    setAction(null);
+    setValidationError("");
+  }
+
+  function submitAction() {
+    if (!action) return;
+    if (action === "approve") {
+      const trimmedNote = note.trim();
+      if (trimmedNote.length > 255) {
+        setValidationError("Approval note must be 255 characters or fewer.");
+        return;
+      }
+      approveMutation.mutate(
+        {
+          id: booking.id,
+          ...(trimmedNote ? { note: trimmedNote } : {}),
+        },
+        {
+          onSuccess: () => {
+            setAction(null);
+            showToast("Booking approved.");
+            onSuccess();
+          },
+        },
+      );
+      return;
+    }
+    if (action === "reject") {
+      const trimmedReason = reason.trim();
+      if (trimmedReason.length < 5 || trimmedReason.length > 1000) {
+        setValidationError("Enter a rejection reason between 5 and 1000 characters.");
+        return;
+      }
+      rejectMutation.mutate(
+        { id: booking.id, reason: trimmedReason },
+        {
+          onSuccess: () => {
+            setAction(null);
+            showToast("Booking rejected.");
+            onSuccess();
+          },
+        },
+      );
+      return;
+    }
+    completeMutation.mutate(
+      { id: booking.id, deductInventory },
+      {
+        onSuccess: () => {
+          setAction(null);
+          showToast("Booking completed.");
+          onSuccess();
+        },
+      },
+    );
+  }
+
+  const actionTitle =
+    action === "approve"
+      ? "Approve booking?"
+      : action === "reject"
+        ? "Reject booking?"
+        : "Complete booking?";
+
+  return (
+    <>
+      {booking.status === "pending" ? (
+        <View className="mt-4 flex-row gap-2">
+          <Button
+            className="flex-1"
+            onPress={() => openAction("approve")}
+          >
+            Approve
+          </Button>
+          <Button
+            className="flex-1"
+            variant="danger"
+            onPress={() => openAction("reject")}
+          >
+            Reject
+          </Button>
+        </View>
+      ) : null}
+      {booking.status === "approved" && booking.items.length > 0 ? (
+        <Button
+          className="mt-3"
+          onPress={() => openAction("complete")}
+        >
+          Complete booking
+        </Button>
+      ) : null}
+      <Modal
+        transparent
+        animationType="fade"
+        visible={action !== null}
+        onRequestClose={closeAction}
+      >
+        <View className="flex-1 justify-center bg-black/70 p-5">
+          <View className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
+            <Text className="text-xl font-bold text-white">{actionTitle}</Text>
+            <Text className="mb-4 mt-2 text-sm text-slate-300">
+              {booking.title}
+            </Text>
+            {action === "approve" ? (
+              <Input
+                label="Note (optional)"
+                value={note}
+                onChangeText={setNote}
+                maxLength={255}
+                placeholder="Add an approval note"
+              />
+            ) : null}
+            {action === "reject" ? (
+              <Input
+                label="Reason"
+                value={reason}
+                onChangeText={setReason}
+                maxLength={1000}
+                placeholder="Why is this request being rejected?"
+              />
+            ) : null}
+            {action === "complete" ? (
+              <View className="mb-4 flex-row items-center justify-between">
+                <Text className="mr-3 flex-1 text-sm text-slate-200">
+                  Deduct requested items from inventory
+                </Text>
+                <Switch
+                  value={deductInventory}
+                  onValueChange={setDeductInventory}
+                  trackColor={{ false: colors.border, true: colors.primary }}
+                  thumbColor={colors.text}
+                />
+              </View>
+            ) : null}
+            {validationError ? (
+              <Text className="mb-3 text-sm text-red-300">
+                {validationError}
+              </Text>
+            ) : null}
+            {mutationError ? (
+              <Text className="mb-3 text-sm text-red-300">{mutationError}</Text>
+            ) : null}
+            <View className="flex-row gap-2">
+              <Button
+                className="flex-1"
+                variant="secondary"
+                disabled={mutation.isPending}
+                onPress={closeAction}
+              >
+                Go back
+              </Button>
+              <Button
+                className="flex-1"
+                variant={action === "reject" ? "danger" : "primary"}
+                loading={mutation.isPending}
+                onPress={submitAction}
+              >
+                Confirm
+              </Button>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 }
 

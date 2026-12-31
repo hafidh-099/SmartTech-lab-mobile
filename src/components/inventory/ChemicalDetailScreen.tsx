@@ -8,6 +8,7 @@ import {
   ConfirmInventoryAction,
   getApiErrorMessage,
   InventoryError,
+  showInventoryErrorToast,
 } from "@/components/inventory/InventoryComponents";
 import { ChemicalRestockModal } from "@/components/inventory/ChemicalRestockModal";
 import {
@@ -19,6 +20,7 @@ import { InventoryPageHeader } from "@/components/InventoryPageHeader";
 import { useDeactivateChemical, useChemical } from "@/hooks/inventory";
 import { formatDate, formatTimestamp } from "@/lib/inventory-dates";
 import { useAuthStore } from "@/store/auth.store";
+import { showToast } from "@/store/toast.store";
 import { colors } from "@/theme/colors";
 
 export function ChemicalDetailScreen() {
@@ -141,8 +143,11 @@ export function ChemicalDetailScreen() {
             onSuccess: () => {
               setDeactivateOpen(false);
               deactivate.reset();
+              showToast("Chemical deactivated.");
               router.back();
             },
+            onError: (error) =>
+              showInventoryErrorToast(error, "Could not deactivate chemical."),
           })
         }
       />

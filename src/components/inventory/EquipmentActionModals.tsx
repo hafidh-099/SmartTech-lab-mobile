@@ -1,23 +1,32 @@
 import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Modal, Text, View } from "react-native";
 import type { Equipment } from "@/api/inventory";
-import { DateField, FilterChip, getApiErrorMessage } from "@/components/inventory/InventoryComponents";
+import {
+  DatePickerField,
+  getApiErrorMessage,
+  SelectField,
+  showInventoryErrorToast,
+} from "@/components/inventory/InventoryComponents";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { useAdjustEquipment, useRecordEquipmentService } from "@/hooks/inventory";
 import { dateKeyInEAT } from "@/lib/inventory-dates";
 import { isValidDateKey, isValidInventoryNumber } from "@/lib/inventory-validation";
+import { showToast } from "@/store/toast.store";
 
 type QuantityAction = "in" | "out" | "adjust" | "restock";
-const actions: QuantityAction[] = ["in", "out", "adjust", "restock"];
+const actions = ["in", "out", "adjust", "restock"] as const;
 const adjustSchema = z.object({
   action: z.enum(actions),
-  quantity: z.string().trim().min(1, "Quantity is required").refine(
-    (value) => isValidInventoryNumber(value),
-    "Quantity cannot be negative",
-  ),
+  quantity: z
+    .string()
+    .trim()
+    .min(1, "Quantity is required")
+    .refine((value) => isValidInventoryNumber(value), "Quantity cannot be negative"),
   reason: z.string().trim().max(255, "Reason must not exceed 255 characters"),
 }).superRefine((values, context) => {
   if (values.action !== "adjust" && Number(values.quantity) <= 0) {
@@ -45,86 +54,109 @@ export function EquipmentAdjustModal({
   visible: boolean;
   onClose: () => void;
 }) {
-  const [action, setAction] = useState<QuantityAction>("in");
-  const [quantity, setQuantity] = useState("");
-  const [reason, setReason] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
   const mutation = useAdjustEquipment();
+  const { control, handleSubmit, reset, watch } = useForm<{
+    action: QuantityAction;
+    quantity: string;
+    reason: string;
+  }>({
+    resolver: zodResolver(adjustSchema),
+    defaultValues: { action: "in", quantity: "", reason: "" },
+  });
+  const action = watch("action");
 
   useEffect(() => {
     if (!visible) return;
-    setAction("in");
-    setQuantity("");
-    setReason("");
-    setErrors({});
+    reset({ action: "in", quantity: "", reason: "" });
     mutation.reset();
-  }, [mutation.reset, visible]);
+  }, [mutation.reset, reset, visible]);
 
-  function submit() {
+  function submit(values: { action: QuantityAction; quantity: string; reason: string }) {
     if (!equipment) return;
-    const parsed = adjustSchema.safeParse({ action, quantity, reason });
-    if (!parsed.success) {
-      setErrors(Object.fromEntries(parsed.error.issues.map((issue) => [String(issue.path[0]), issue.message])));
-      return;
-    }
-    setErrors({});
     mutation.mutate(
       {
         id: equipment.id,
-        action: parsed.data.action,
-        quantity: Number(parsed.data.quantity),
-        ...(parsed.data.reason ? { reason: parsed.data.reason } : {}),
+        action: values.action,
+        quantity: Number(values.quantity),
+        ...(values.reason ? { reason: values.reason } : {}),
       },
       {
         onSuccess: () => {
-          setQuantity("");
-          setReason("");
+          showToast("Equipment quantity adjusted.");
           onClose();
         },
+        onError: (error) =>
+          showInventoryErrorToast(error, "Could not adjust equipment quantity."),
       },
     );
   }
 
   return (
-    <Modal transparent animationType="slide" visible={visible} onRequestClose={onClose}>
+    <Modal
+      transparent
+      animationType="slide"
+      visible={visible}
+      onRequestClose={() => {
+        if (!mutation.isPending) onClose();
+      }}
+    >
       <View className="flex-1 justify-end bg-black/70 p-3">
         <Card className="rounded-3xl p-5">
           <Text className="mb-1 text-xl font-bold text-white">Adjust quantity</Text>
           <Text className="mb-3 text-sm text-slate-400">
             {equipment?.name} · current {equipment ? `${Number(equipment.currentQuantity)} ${equipment.unit}` : ""}
           </Text>
-          <Text className="mb-2 text-sm font-medium text-slate-300">Action</Text>
-          <View className="flex-row flex-wrap">
-            {actions.map((value) => (
-              <FilterChip
-                key={value}
-                label={value === "adjust" ? "Set quantity" : value[0].toUpperCase() + value.slice(1)}
-                selected={action === value}
-                onPress={() => setAction(value)}
+          <Controller
+            control={control}
+            name="action"
+            render={({ field }) => (
+              <SelectField
+                label="Action"
+                value={field.value}
+                options={actions}
+                onChange={field.onChange}
               />
-            ))}
-          </View>
-          <Input
-            label={`Quantity (${equipment?.unit ?? ""})`}
-            value={quantity}
-            onChangeText={setQuantity}
-            keyboardType="decimal-pad"
-            inputMode="decimal"
-            error={errors.quantity}
+            )}
           />
-          <Input
-            label={action === "in" || action === "out" ? "Reason *" : "Reason (optional)"}
-            value={reason}
-            onChangeText={setReason}
-            maxLength={255}
-            error={errors.reason}
+          <Controller
+            control={control}
+            name="quantity"
+            render={({ field, fieldState }) => (
+              <Input
+                label={`Quantity (${equipment?.unit ?? ""})`}
+                value={field.value}
+                onChangeText={field.onChange}
+                keyboardType="decimal-pad"
+                inputMode="decimal"
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="reason"
+            render={({ field, fieldState }) => (
+              <Input
+                label={action === "in" || action === "out" ? "Reason *" : "Reason (optional)"}
+                value={field.value}
+                onChangeText={field.onChange}
+                maxLength={255}
+                error={fieldState.error?.message}
+              />
+            )}
           />
           {mutation.isError ? (
             <Text className="mb-3 text-sm text-red-300">{getApiErrorMessage(mutation.error)}</Text>
           ) : null}
           <View className="flex-row gap-3">
             <Button className="flex-1" variant="secondary" onPress={onClose} disabled={mutation.isPending}>Cancel</Button>
-            <Button className="flex-1" onPress={submit} loading={mutation.isPending}>Save quantity</Button>
+            <Button
+              className="flex-1"
+              onPress={handleSubmit(submit)}
+              loading={mutation.isPending}
+            >
+              Save quantity
+            </Button>
           </View>
         </Card>
       </View>
@@ -193,7 +225,7 @@ export function EquipmentServiceModal({
         <Card className="rounded-3xl p-5">
           <Text className="mb-1 text-xl font-bold text-white">Record service</Text>
           <Text className="mb-4 text-sm text-slate-400">{equipment?.name}</Text>
-          <DateField
+          <DatePickerField
             label="Serviced at"
             value={servicedAt}
             onChange={setServicedAt}
@@ -208,7 +240,7 @@ export function EquipmentServiceModal({
             maxLength={255}
             error={errors.notes}
           />
-          <DateField
+          <DatePickerField
             label="Next service date (optional)"
             value={nextServiceDate}
             onChange={setNextServiceDate}

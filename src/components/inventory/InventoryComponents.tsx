@@ -16,12 +16,32 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { formatDate } from "@/lib/inventory-dates";
 import { apiErrorMessage } from "@/lib/api-errors";
+import { showToast } from "@/store/toast.store";
 
 export function getApiErrorMessage(
   error: unknown,
   fallback = "The request could not be completed.",
 ): string {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "response" in error &&
+    typeof error.response === "object" &&
+    error.response !== null &&
+    "status" in error.response &&
+    typeof error.response.status === "number" &&
+    error.response.status >= 500
+  ) {
+    return "Internal server error";
+  }
   return apiErrorMessage(error, fallback);
+}
+
+export function showInventoryErrorToast(
+  error: unknown,
+  fallback = "The request could not be completed.",
+): void {
+  showToast(getApiErrorMessage(error, fallback), "error");
 }
 
 export function InventoryError({
@@ -150,6 +170,8 @@ export function ChoiceField<T extends string>({
     </View>
   );
 }
+
+export const SelectField = ChoiceField;
 
 export interface SelectOption {
   value: string;
@@ -320,6 +342,8 @@ export function DateField({
     </View>
   );
 }
+
+export const DatePickerField = DateField;
 
 export function ConfirmInventoryAction({
   visible,

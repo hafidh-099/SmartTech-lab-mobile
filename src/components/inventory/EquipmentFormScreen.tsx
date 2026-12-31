@@ -1,18 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Redirect, router } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, Text } from "react-native";
 import { z } from "zod";
 import type { EquipmentStatus } from "@/api/inventory";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Screen } from "@/components/ui/Screen";
-import { ChoiceField, DateField, FilterChip, getApiErrorMessage } from "@/components/inventory/InventoryComponents";
+import {
+  DatePickerField,
+  getApiErrorMessage,
+  SelectField,
+  showInventoryErrorToast,
+} from "@/components/inventory/InventoryComponents";
 import { InventoryPageHeader } from "@/components/InventoryPageHeader";
 import { useCreateEquipment, useEquipment, useUpdateEquipment } from "@/hooks/inventory";
 import { useAuthStore } from "@/store/auth.store";
+import { showToast } from "@/store/toast.store";
 import { colors } from "@/theme/colors";
 import { isValidDateKey, isValidInventoryNumber } from "@/lib/inventory-validation";
+import { dateKeyInEAT } from "@/lib/inventory-dates";
 
 const categories = ["Glassware", "Heating Apparatus", "Measuring Instrument", "Other"] as const;
 const units = ["pcs", "set", "box", "pair"] as const;
@@ -44,7 +53,20 @@ const schema = z.object({
   lastServiceDate: optionalDate,
   nextServiceDate: optionalDate,
   status: z.enum(equipmentStatuses),
+}).superRefine((values, context) => {
+  if (
+    values.lastServiceDate &&
+    values.nextServiceDate &&
+    values.nextServiceDate < values.lastServiceDate
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["nextServiceDate"],
+      message: "Next service date must be on or after the last service date.",
+    });
+  }
 });
+type EquipmentFormValues = z.infer<typeof schema>;
 
 export function EquipmentFormScreen({ id }: { id?: string }) {
   const role = useAuthStore((state) => state.user?.role);
@@ -52,36 +74,56 @@ export function EquipmentFormScreen({ id }: { id?: string }) {
   const create = useCreateEquipment();
   const update = useUpdateEquipment();
   const mutation = id ? update : create;
-  const [name, setName] = useState("");
-  const [serialNumber, setSerialNumber] = useState("");
-  const [category, setCategory] = useState<(typeof categories)[number]>("Glassware");
-  const [currentQuantity, setCurrentQuantity] = useState("0");
-  const [minThreshold, setMinThreshold] = useState("0");
-  const [unit, setUnit] = useState<(typeof units)[number]>("pcs");
-  const [lastServiceDate, setLastServiceDate] = useState<string | null>(null);
-  const [nextServiceDate, setNextServiceDate] = useState<string | null>(null);
-  const [status, setStatus] = useState<EquipmentStatus>("safe");
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+  } = useForm<EquipmentFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      name: "",
+      serialNumber: "",
+      category: "Glassware",
+      currentQuantity: "0",
+      minThreshold: "0",
+      unit: "pcs",
+      lastServiceDate: null,
+      nextServiceDate: null,
+      status: "safe",
+    },
+  });
+  const lastServiceDate = watch("lastServiceDate");
 
   useEffect(() => {
     if (!query.data || !id) return;
-    setName(query.data.name);
-    setSerialNumber(query.data.serialNumber ?? "");
-    setCategory(categories.includes(query.data.category as (typeof categories)[number])
-      ? (query.data.category as (typeof categories)[number])
-      : "Other");
-    setCurrentQuantity(String(query.data.currentQuantity));
-    setMinThreshold(String(query.data.minThreshold));
-    setUnit(units.includes(query.data.unit as (typeof units)[number])
-      ? (query.data.unit as (typeof units)[number])
-      : "pcs");
-    setLastServiceDate(query.data.lastServiceDate?.slice(0, 10) ?? null);
-    setNextServiceDate(query.data.nextServiceDate?.slice(0, 10) ?? null);
-    setStatus(query.data.status);
-  }, [id, query.data]);
+    reset({
+      name: query.data.name,
+      serialNumber: query.data.serialNumber ?? "",
+      category: categories.includes(query.data.category as (typeof categories)[number])
+        ? (query.data.category as (typeof categories)[number])
+        : "Other",
+      currentQuantity: String(query.data.currentQuantity),
+      minThreshold: String(query.data.minThreshold),
+      unit: units.includes(query.data.unit as (typeof units)[number])
+        ? (query.data.unit as (typeof units)[number])
+        : "pcs",
+      lastServiceDate: query.data.lastServiceDate?.slice(0, 10) ?? null,
+      nextServiceDate: query.data.nextServiceDate?.slice(0, 10) ?? null,
+      status: query.data.status,
+    });
+  }, [id, query.data, reset]);
 
   if (role !== "technician") {
-    return <Redirect href={"/(app)/inventory/equipment" as never} />;
+    return (
+      <Redirect
+        href={
+          (id
+            ? `/(app)/inventory/equipment/${id}`
+            : "/(app)/inventory/equipment") as never
+        }
+      />
+    );
   }
   if (id && query.isLoading) {
     return <Screen><ActivityIndicator color={colors.primaryLight} /></Screen>;
@@ -98,107 +140,190 @@ export function EquipmentFormScreen({ id }: { id?: string }) {
     );
   }
 
-  function submit() {
-    const parsed = schema.safeParse({
-      name,
-      serialNumber,
-      category,
-      currentQuantity,
-      minThreshold,
-      unit,
-      lastServiceDate,
-      nextServiceDate,
-      status,
-    });
-    if (!parsed.success) {
-      setErrors(Object.fromEntries(parsed.error.issues.map((issue) => [String(issue.path[0]), issue.message])));
-      return;
-    }
-    setErrors({});
-    const values = parsed.data;
-    const payload = {
+  function onSubmit(values: EquipmentFormValues) {
+    const details = {
       name: values.name,
       serialNumber: values.serialNumber || null,
       category: values.category,
-      currentQuantity: Number(values.currentQuantity),
       minThreshold: Number(values.minThreshold),
       unit: values.unit,
       lastServiceDate: values.lastServiceDate,
       nextServiceDate: values.nextServiceDate,
+      status: values.status,
     };
     if (id) {
       update.mutate(
-        { id, payload: { ...payload, status: values.status } },
-        { onSuccess: () => router.replace(`/(app)/inventory/equipment/${id}` as never) },
+        { id, payload: details },
+        {
+          onSuccess: () => {
+            showToast("Equipment details updated.");
+            router.replace(`/(app)/inventory/equipment/${id}` as never);
+          },
+          onError: (error) =>
+            showInventoryErrorToast(error, "Could not update equipment."),
+        },
       );
       return;
     }
-    create.mutate(payload, {
-      onSuccess: () => router.replace("/(app)/inventory/equipment" as never),
-    });
+    create.mutate(
+      {
+        name: details.name,
+        serialNumber: details.serialNumber,
+        category: details.category,
+        minThreshold: details.minThreshold,
+        unit: details.unit,
+        lastServiceDate: details.lastServiceDate,
+        nextServiceDate: details.nextServiceDate,
+        currentQuantity: Number(values.currentQuantity),
+      },
+      {
+        onSuccess: () => {
+          showToast("Equipment created.");
+          router.replace("/(app)/inventory/equipment" as never);
+        },
+        onError: (error) =>
+          showInventoryErrorToast(error, "Could not create equipment."),
+      },
+    );
   }
 
   return (
     <Screen scroll keyboard>
       <InventoryPageHeader title={id ? "Edit equipment" : "Add equipment"} />
-      <Input label="Name" value={name} onChangeText={setName} maxLength={150} error={errors.name} />
-      <Input
-        label="Serial number (optional)"
-        value={serialNumber}
-        onChangeText={setSerialNumber}
-        maxLength={100}
-        error={errors.serialNumber}
+      {!id ? (
+        <Text className="mb-4 text-sm text-slate-400">
+          Add apparatus, glassware, or machines. Chemicals are tracked separately.
+        </Text>
+      ) : query.data ? (
+        <Text className="mb-4 text-sm text-slate-400">
+          Current quantity: {Number(query.data.currentQuantity).toLocaleString()} {query.data.unit}.
+          Use Adjust Quantity to change stock.
+        </Text>
+      ) : null}
+      <Controller
+        control={control}
+        name="name"
+        render={({ field, fieldState }) => (
+          <Input
+            label="Name"
+            value={field.value}
+            onChangeText={field.onChange}
+            maxLength={150}
+            error={fieldState.error?.message}
+          />
+        )}
       />
-      <ChoiceField label="Category" value={category} options={categories} onChange={setCategory} />
-      <Input
-        label="Current quantity"
-        value={currentQuantity}
-        onChangeText={setCurrentQuantity}
-        keyboardType="decimal-pad"
-        inputMode="decimal"
-        error={errors.currentQuantity}
+      <Controller
+        control={control}
+        name="serialNumber"
+        render={({ field, fieldState }) => (
+          <Input
+            label="Serial number (optional)"
+            value={field.value}
+            onChangeText={field.onChange}
+            maxLength={100}
+            error={fieldState.error?.message}
+          />
+        )}
       />
-      <Input
-        label="Minimum threshold"
-        value={minThreshold}
-        onChangeText={setMinThreshold}
-        keyboardType="decimal-pad"
-        inputMode="decimal"
-        error={errors.minThreshold}
+      <Controller
+        control={control}
+        name="category"
+        render={({ field }) => (
+          <SelectField
+            label="Category"
+            value={field.value}
+            options={categories}
+            onChange={field.onChange}
+          />
+        )}
       />
-      <ChoiceField label="Unit" value={unit} options={units} onChange={setUnit} />
-      <DateField
-        label="Last service date"
-        value={lastServiceDate}
-        onChange={setLastServiceDate}
-        error={errors.lastServiceDate}
+      {!id ? (
+        <Controller
+          control={control}
+          name="currentQuantity"
+          render={({ field, fieldState }) => (
+            <Input
+              label={`Current quantity (${watch("unit")})`}
+              value={field.value}
+              onChangeText={field.onChange}
+              keyboardType="decimal-pad"
+              inputMode="decimal"
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+      ) : null}
+      <Controller
+        control={control}
+        name="unit"
+        render={({ field }) => (
+          <SelectField
+            label="Unit"
+            value={field.value}
+            options={units}
+            onChange={field.onChange}
+          />
+        )}
       />
-      <DateField
-        label="Next service date"
-        value={nextServiceDate}
-        onChange={setNextServiceDate}
-        minimumDate={lastServiceDate ?? undefined}
-        error={errors.nextServiceDate}
+      <Controller
+        control={control}
+        name="minThreshold"
+        render={({ field, fieldState }) => (
+          <Input
+            label={`Minimum threshold (${watch("unit")})`}
+            value={field.value}
+            onChangeText={field.onChange}
+            keyboardType="decimal-pad"
+            inputMode="decimal"
+            error={fieldState.error?.message}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="lastServiceDate"
+        render={({ field, fieldState }) => (
+          <DatePickerField
+            label="Last service date"
+            value={field.value}
+            onChange={field.onChange}
+            maximumDate={dateKeyInEAT()}
+            error={fieldState.error?.message}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="nextServiceDate"
+        render={({ field, fieldState }) => (
+          <DatePickerField
+            label="Next service date"
+            value={field.value}
+            onChange={field.onChange}
+            minimumDate={lastServiceDate ?? undefined}
+            error={fieldState.error?.message}
+          />
+        )}
       />
       {id ? (
-        <>
-          <Text className="mb-2 text-sm font-medium text-slate-300">Status</Text>
-          <View className="mb-3 flex-row flex-wrap">
-            {equipmentStatuses.map((value) => (
-              <FilterChip
-                key={value}
-                label={value[0].toUpperCase() + value.slice(1)}
-                selected={status === value}
-                onPress={() => setStatus(value)}
-              />
-            ))}
-          </View>
-        </>
+        <Controller
+          control={control}
+          name="status"
+          render={({ field }) => (
+            <SelectField
+              label="Status"
+              value={field.value}
+              options={equipmentStatuses}
+              onChange={field.onChange}
+            />
+          )}
+        />
       ) : null}
       {mutation.isError ? (
         <Text className="mb-3 text-sm text-red-300">{getApiErrorMessage(mutation.error)}</Text>
       ) : null}
-      <Button onPress={submit} loading={mutation.isPending}>
+      <Button onPress={handleSubmit(onSubmit)} loading={mutation.isPending}>
         {id ? "Save changes" : "Add equipment"}
       </Button>
     </Screen>

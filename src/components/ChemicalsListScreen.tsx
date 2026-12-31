@@ -20,6 +20,7 @@ import {
   FilterChips,
   getApiErrorMessage,
   InventoryError,
+  showInventoryErrorToast,
 } from "@/components/inventory/InventoryComponents";
 import { ChemicalRestockModal } from "@/components/inventory/ChemicalRestockModal";
 import {
@@ -31,6 +32,7 @@ import { InventoryPageHeader } from "@/components/InventoryPageHeader";
 import { useDeactivateChemical, useChemicals } from "@/hooks/inventory";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useAuthStore } from "@/store/auth.store";
+import { showToast } from "@/store/toast.store";
 import { colors } from "@/theme/colors";
 
 const statuses: Array<ChemicalStatus | "all"> = [
@@ -110,7 +112,7 @@ export function ChemicalsListScreen() {
       {isTechnician ? (
         <Button
           className="mb-4"
-          onPress={() => router.push("/(app)/inventory/chemicals/create" as never)}
+          onPress={() => router.push("/(app)/inventory/chemicals/new" as never)}
         >
           + Add chemical
         </Button>
@@ -228,7 +230,10 @@ export function ChemicalsListScreen() {
             onSuccess: () => {
               setDeactivateItem(null);
               deactivate.reset();
+              showToast("Chemical deactivated.");
             },
+            onError: (error) =>
+              showInventoryErrorToast(error, "Could not deactivate chemical."),
           });
         }}
       />

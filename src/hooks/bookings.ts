@@ -5,16 +5,19 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
+  approveBooking,
   cancelBooking,
+  completeBooking,
   createBooking,
   getBooking,
   listBookings,
   listLabs,
+  rejectBooking,
   type BookingParams,
 } from "@/api/bookings";
 
 export function useBookings(
-  role: "teacher" | "dean",
+  role: "teacher" | "dean" | "technician",
   params: BookingParams,
   enabled = true,
 ) {
@@ -70,4 +73,16 @@ export function useCreateBooking() {
 
 export function useCancelBooking() {
   return useBookingMutation(cancelBooking);
+}
+
+export function useApproveBooking() {
+  return useBookingMutation(approveBooking);
+}
+
+export function useRejectBooking() {
+  return useBookingMutation(rejectBooking);
+}
+
+export function useCompleteBooking() {
+  return useBookingMutation(completeBooking);
 }
