@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from "@/components/PlaceholderScreen";
+import { BreakagesScreen } from "@/components/BreakagesScreen";
 
 export default function TechnicianBreakages() {
-  return <PlaceholderScreen title="Breakages" />;
+  return <BreakagesScreen />;
 }

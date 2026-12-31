@@ -48,15 +48,57 @@ API and does not modify the backend or web frontend.
 
 ## Included Phase 1 features
 
-- Secure token persistence, login, refresh-on-401, and role-based tabs for
-  technician, teacher, and dean.
-- Authenticated chemicals inventory list for technician/dean and the
-  teacher-specific read-only chemicals endpoint.
-- Technician solution calculator, scientific Lab Math, unit conversion,
-  constants, and a 20-entry persisted solution history.
-- Equipment, bookings, breakages, staff, and dashboard placeholders.
+- Secure token persistence, login, refresh-on-401, and role-specific bottom
+  tabs, Home screens, and drawers for technician, teacher, and dean.
+- Shared authenticated chemical and equipment inventory lists/details for
+  technician, teacher, and dean. Teachers and deans are read-only in the app;
+  technicians can manage supported stock and service actions.
+- Offline calculator hub with separate Solution Calculator, Unit Conversion,
+  and Math Calculator screens. Saved solution, unit-conversion, and math
+  histories are local AsyncStorage data capped at 20 entries each.
+- Account screen with profile editing, password change, school details,
+  notifications/theme UI controls, and logout.
+- Original frontend PNG logo/favicon are copied without cropping to
+  `assets/main-logo.png` and `assets/frontend-favicon.png`; these are configured
+  for app/adaptive icons, splash, and web favicon.
 
 Super Admin sign-in routes to a mobile-coming-soon placeholder.
+
+## Role navigation
+
+| Role       | Bottom tabs                                     | Drawer-only destinations                                      |
+| ---------- | ----------------------------------------------- | ------------------------------------------------------------- |
+| Technician | Home, Inventory, Calculator, Breakages, Profile | Bookings, Chemicals, Equipment, Logout, Settings              |
+| Teacher    | Home, Inventory, Bookings, Profile              | Chemicals, Equipment, Breakages, Logout, Settings             |
+| Dean       | Home, Inventory, Staff, Breakages, Profile      | Chemicals, Equipment, Bookings, Invitations, Logout, Settings |
+
+Inventory opens a chooser before the chemicals or equipment list. The Home
+screen contains compact role-specific shortcuts and an all-good status card.
+Profile provides the school and account information actions.
+
+Teacher Bookings uses `GET /lab-bookings`, `GET /lab-bookings/:id`,
+`POST /lab-bookings`, and `PATCH /lab-bookings/:id/cancel`; the backend scopes
+teacher list/detail/cancel operations to the signed-in teacher. The native
+booking modal follows the web form's stock validation and duplicate-item merge
+behavior. Dean Bookings uses the same list/detail endpoints and can cancel
+pending or approved bookings. Approve, reject, and complete are technician-only
+backend actions, so the Dean screen does not expose them.
+
+Dean Invitations uses `GET /invitations`, `POST /invitations`,
+`PATCH /invitations/:id/revoke`, and `DELETE /invitations/:id`. Invitation
+creation accepts `role`, `expiresInDays`, and `maxUses`; custom expiry dates,
+notes, and delivery are not part of this mobile form.
+
+Inventory uses the shared `GET /chemicals` and `GET /equipment` API routes.
+Technician chemical actions include create, edit, restock, and deactivate;
+equipment actions include create, edit/status updates, quantity adjustments,
+and recording service. The backend has no equipment-delete endpoint, so the
+mobile app does not expose equipment deletion. Chemical deletion is a backend
+deactivation operation that preserves its inventory history.
+
+The technician Calculator tab opens a hub with three separate destinations:
+Solution Calculator, Unit Conversion, and Math Calculator. Those tools use local
+formulas/mathjs only and do not request calculator data from the backend.
 
 ## Troubleshooting
 

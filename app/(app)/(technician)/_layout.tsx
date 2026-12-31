@@ -4,10 +4,10 @@ export default function TechnicianLayout() {
   return (
     <RoleTabs
       role="technician"
+      hiddenRoutes={["chemicals", "equipment", "bookings"]}
       tabs={[
-        { name: "dashboard", title: "Dashboard", icon: "grid-outline" },
-        { name: "chemicals", title: "Chemicals", icon: "flask-outline" },
-        { name: "equipment", title: "Equipment", icon: "construct-outline" },
+        { name: "dashboard", title: "Home", icon: "home-outline" },
+        { name: "inventory", title: "Inventory", icon: "archive-outline" },
         { name: "calculator", title: "Calculator", icon: "calculator-outline" },
         { name: "breakages", title: "Breakages", icon: "warning-outline" },
         { name: "profile", title: "Profile", icon: "person-outline" },

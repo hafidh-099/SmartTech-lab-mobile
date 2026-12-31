@@ -6,6 +6,7 @@ import { ActivityIndicator, View } from "react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { queryClient } from "@/lib/query-client";
+import { ToastHost } from "@/components/ui/ToastHost";
 import { useAuthStore } from "@/store/auth.store";
 import { colors } from "@/theme/colors";
 import type { UserRole } from "@/types/auth";
@@ -57,7 +58,10 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
         <StatusBar style="light" />
-        <NavigationGuard />
+        <View className="flex-1">
+          <NavigationGuard />
+          <ToastHost />
+        </View>
       </SafeAreaProvider>
     </QueryClientProvider>
   );

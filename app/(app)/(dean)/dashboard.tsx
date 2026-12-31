@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from "@/components/PlaceholderScreen";
+import { HomeScreen } from "@/components/HomeScreen";
 
 export default function DeanDashboard() {
-  return <PlaceholderScreen title="Dean Dashboard" description="School overview and activity metrics will appear here." />;
+  return <HomeScreen />;
 }

@@ -1,103 +1,260 @@
-import { useQuery } from "@tanstack/react-query";
-import { Text, View } from "react-native";
-import { api } from "@/api/axios";
-import { Card } from "@/components/ui/Card";
-import { Screen } from "@/components/ui/Screen";
+import { useMemo, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import {
+  ActivityIndicator,
+  Modal,
+  Pressable,
+  RefreshControl,
+  Switch,
+  Text,
+  View,
+} from "react-native";
+import type { Chemical, ChemicalStatus } from "@/api/inventory";
 import { Button } from "@/components/ui/Button";
-import { z } from "zod";
+import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { Screen } from "@/components/ui/Screen";
+import {
+  ConfirmInventoryAction,
+  FilterChips,
+  getApiErrorMessage,
+  InventoryError,
+} from "@/components/inventory/InventoryComponents";
+import { ChemicalRestockModal } from "@/components/inventory/ChemicalRestockModal";
+import {
+  ExpiryBadge,
+  QuantityDisplay,
+  StatusBadge,
+} from "@/components/inventory/InventoryPrimitives";
+import { InventoryPageHeader } from "@/components/InventoryPageHeader";
+import { useDeactivateChemical, useChemicals } from "@/hooks/inventory";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useAuthStore } from "@/store/auth.store";
+import { colors } from "@/theme/colors";
 
-const chemicalSchema = z.object({
-  id: z.string().optional(),
-  name: z.string().optional(),
-  chemicalName: z.string().optional(),
-  formula: z.string().nullable().optional(),
-  currentQuantity: z.union([z.number(), z.string()]).optional(),
-  quantity: z.union([z.number(), z.string()]).optional(),
-  unit: z.string().optional(),
-});
+const statuses: Array<ChemicalStatus | "all"> = [
+  "all",
+  "safe",
+  "low",
+  "critical",
+  "expired",
+];
 
-type Chemical = z.infer<typeof chemicalSchema>;
+export function ChemicalsListScreen() {
+  const role = useAuthStore((state) => state.user?.role);
+  const isTechnician = role === "technician";
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<ChemicalStatus | "all">("all");
+  const [includeInactive, setIncludeInactive] = useState(false);
+  const [selected, setSelected] = useState<Chemical | null>(null);
+  const [restockItem, setRestockItem] = useState<Chemical | null>(null);
+  const [deactivateItem, setDeactivateItem] = useState<Chemical | null>(null);
+  const debouncedSearch = useDebouncedValue(search.trim());
+  const query = useChemicals({
+    page: 1,
+    limit: 100,
+    includeInactive,
+    status,
+  });
+  const deactivate = useDeactivateChemical();
 
-function getItems(data: unknown): Chemical[] {
-  let rawItems: unknown[] | undefined;
-  if (Array.isArray(data)) {
-    rawItems = data;
-  } else if (typeof data === "object" && data !== null) {
-    const record = data as Record<string, unknown>;
-    if (Array.isArray(record.items)) rawItems = record.items;
-    else if (Array.isArray(record.data)) rawItems = record.data;
+  const chemicals = useMemo(() => {
+    const normalized = debouncedSearch.toLowerCase();
+    return (query.data?.data ?? []).filter((chemical) => {
+      const matchesSearch =
+        !normalized ||
+        chemical.name.toLowerCase().includes(normalized) ||
+        (chemical.formula ?? "").toLowerCase().includes(normalized);
+      return (
+        matchesSearch &&
+        (status === "all" || chemical.status === status) &&
+        (includeInactive || chemical.isActive)
+      );
+    });
+  }, [debouncedSearch, includeInactive, query.data?.data, status]);
+
+  function openChemical(chemical: Chemical) {
+    router.push(`/(app)/inventory/chemicals/${chemical.id}` as never);
   }
-  if (!rawItems) throw new Error("Unexpected response from chemicals API");
 
-  return rawItems.map((item) => {
-    const parsed = chemicalSchema.safeParse(item);
-    if (!parsed.success) {
-      throw new Error("Chemicals API returned an invalid item");
+  function chooseAction(action: "edit" | "restock" | "deactivate") {
+    if (!selected) return;
+    const item = selected;
+    setSelected(null);
+    if (action === "edit") {
+      router.push(`/(app)/inventory/chemicals/${item.id}/edit` as never);
+    } else if (action === "restock") {
+      setRestockItem(item);
+    } else {
+      setDeactivateItem(item);
     }
-    return parsed.data;
-  });
-}
-
-export function ChemicalsListScreen({
-  teacherView = false,
-}: {
-  teacherView?: boolean;
-}) {
-  const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["chemicals", teacherView ? "teacher" : "inventory"],
-    queryFn: async () => {
-      const path = teacherView ? "/teacher/dashboard/chemicals" : "/chemicals";
-      const response = await api.get<unknown>(path);
-      return getItems(response.data);
-    },
-  });
-  const items = data ?? [];
+  }
 
   return (
-    <Screen scroll>
-      <Text className="mb-1 text-2xl font-bold text-white">Chemicals</Text>
-      <Text className="mb-5 text-slate-400">
-        {teacherView ? "Read-only school inventory" : "School chemical stock"}
+    <Screen
+      scroll
+      refreshControl={
+        <RefreshControl
+          refreshing={query.isRefetching}
+          onRefresh={() => void query.refetch()}
+          tintColor={colors.primaryLight}
+          colors={[colors.primaryLight]}
+        />
+      }
+    >
+      <InventoryPageHeader title="Chemicals" />
+      <Text className="mb-4 text-sm text-slate-400">
+        Chemical stock, expiry dates, and inventory activity.
       </Text>
-      {isLoading ? (
-        <Text className="text-slate-400">Loading chemicals…</Text>
-      ) : error ? (
+      {isTechnician ? (
+        <Button
+          className="mb-4"
+          onPress={() => router.push("/(app)/inventory/chemicals/create" as never)}
+        >
+          + Add chemical
+        </Button>
+      ) : null}
+      <Input
+        label="Search chemicals"
+        value={search}
+        onChangeText={setSearch}
+        placeholder="Name or formula"
+        autoCapitalize="none"
+        returnKeyType="search"
+      />
+      <Text className="mb-2 text-sm font-medium text-slate-300">Status</Text>
+      <FilterChips
+        accessibilityLabel="Chemical status filters"
+        options={statuses.map((value) => ({
+          value,
+          label: value === "all" ? "All" : value[0].toUpperCase() + value.slice(1),
+        }))}
+        selected={status}
+        onChange={setStatus}
+      />
+      <View className="mb-4 flex-row items-center justify-between rounded-xl bg-slate-800 px-4 py-3">
+        <Text className="text-sm text-slate-200">Include inactive</Text>
+        <Switch
+          value={includeInactive}
+          onValueChange={setIncludeInactive}
+          trackColor={{ false: "#475569", true: "#2563eb" }}
+        />
+      </View>
+
+      {query.isLoading ? (
+        <ActivityIndicator className="mt-8" color={colors.primaryLight} />
+      ) : query.isError ? (
+        <InventoryError error={query.error} onRetry={() => void query.refetch()} />
+      ) : chemicals.length === 0 ? (
         <Card>
-          <Text className="mb-3 text-red-300">
-            {error instanceof Error ? error.message : "Could not load chemicals"}
+          <Text className="font-semibold text-white">No chemicals found</Text>
+          <Text className="mt-1 text-sm text-slate-400">
+            Adjust your search or filters, or add a chemical to this inventory.
           </Text>
-          <Button variant="secondary" onPress={() => void refetch()}>
-            Try again
-          </Button>
-        </Card>
-      ) : items.length === 0 ? (
-        <Card>
-          <Text className="text-slate-300">No chemical records found.</Text>
         </Card>
       ) : (
-        items.map((chemical, index) => (
-          <Card className="mb-3" key={chemical.id ?? `${chemical.name}-${index}`}>
-            <Text className="font-semibold text-white">
-              {chemical.name ?? chemical.chemicalName ?? "Chemical"}
-            </Text>
-            {chemical.formula ? (
-              <Text className="mt-1 text-slate-400">{chemical.formula}</Text>
-            ) : null}
-            {(chemical.currentQuantity ?? chemical.quantity) !== undefined ? (
-              <Text className="mt-2 text-sm text-blue-300">
-                {chemical.currentQuantity ?? chemical.quantity} {chemical.unit ?? ""}
+        chemicals.map((chemical) => (
+          <Pressable
+            key={chemical.id}
+            accessibilityRole="button"
+            onPress={() => openChemical(chemical)}
+            className="mb-3"
+          >
+            <Card>
+              <View className="flex-row items-start">
+                <View className="flex-1">
+                  <Text className="text-base font-semibold text-white">{chemical.name}</Text>
+                  {chemical.formula ? (
+                    <Text className="mt-1 font-mono text-sm text-slate-400">{chemical.formula}</Text>
+                  ) : null}
+                </View>
+                {isTechnician && chemical.isActive ? (
+                  <Pressable
+                    accessibilityLabel={`Actions for ${chemical.name}`}
+                    onPress={(event) => {
+                      event.stopPropagation();
+                      setSelected(chemical);
+                    }}
+                    className="ml-2 h-10 w-10 items-center justify-center rounded-full bg-slate-700"
+                  >
+                    <Ionicons name="ellipsis-vertical" size={20} color={colors.text} />
+                  </Pressable>
+                ) : null}
+              </View>
+              <View className="mt-3 flex-row flex-wrap items-center gap-2">
+                <QuantityDisplay value={chemical.currentQuantity} unit={chemical.unit} />
+                <Text className="text-xs text-slate-500">
+                  min {Number(chemical.minThreshold).toLocaleString()} {chemical.unit}
+                </Text>
+              </View>
+              <View className="mt-3 flex-row flex-wrap items-center gap-2">
+                <StatusBadge status={chemical.status} />
+                <StatusBadge status={chemical.isActive ? "active" : "inactive"} />
+                <ExpiryBadge expiryDate={chemical.expiryDate} />
+              </View>
+              <Text className="mt-3 text-xs text-slate-400">
+                Expiry: {chemical.expiryDate ? chemical.expiryDate.slice(0, 10) : "Not set"}
               </Text>
-            ) : null}
-          </Card>
+            </Card>
+          </Pressable>
         ))
       )}
-      {!isLoading && !error ? (
-        <View className="mt-2">
-          <Text className="text-xs text-slate-500">
-            Data loaded from the authenticated school inventory API.
-          </Text>
-        </View>
-      ) : null}
+
+      <ModalActionMenu
+        chemical={selected}
+        onClose={() => setSelected(null)}
+        onAction={chooseAction}
+      />
+      <ChemicalRestockModal
+        chemical={restockItem}
+        visible={restockItem !== null}
+        onClose={() => setRestockItem(null)}
+      />
+      <ConfirmInventoryAction
+        visible={deactivateItem !== null}
+        title="Deactivate chemical?"
+        message={`${deactivateItem?.name ?? "This chemical"} will no longer appear in the active inventory.`}
+        confirmLabel="Deactivate"
+        pending={deactivate.isPending}
+        error={deactivate.isError ? getApiErrorMessage(deactivate.error) : undefined}
+        onCancel={() => {
+          setDeactivateItem(null);
+          deactivate.reset();
+        }}
+        onConfirm={() => {
+          if (!deactivateItem) return;
+          deactivate.mutate(deactivateItem.id, {
+            onSuccess: () => {
+              setDeactivateItem(null);
+              deactivate.reset();
+            },
+          });
+        }}
+      />
     </Screen>
+  );
+}
+
+function ModalActionMenu({
+  chemical,
+  onClose,
+  onAction,
+}: {
+  chemical: Chemical | null;
+  onClose: () => void;
+  onAction: (action: "edit" | "restock" | "deactivate") => void;
+}) {
+  return (
+    <Modal transparent animationType="fade" visible={chemical !== null} onRequestClose={onClose}>
+      <Pressable className="flex-1 justify-end bg-black/70 p-3" onPress={onClose}>
+        <Card className="rounded-3xl p-5">
+          <Text className="mb-3 text-lg font-bold text-white">{chemical?.name}</Text>
+          <Button className="mb-2" onPress={() => onAction("edit")} variant="secondary">Edit</Button>
+          <Button className="mb-2" onPress={() => onAction("restock")} variant="secondary">Restock</Button>
+          <Button onPress={() => onAction("deactivate")} variant="danger">Deactivate</Button>
+        </Card>
+      </Pressable>
+    </Modal>
   );
 }

@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from "@/components/PlaceholderScreen";
+import { StaffScreen } from "@/components/StaffScreen";
 
 export default function DeanStaff() {
-  return <PlaceholderScreen title="Staff" />;
+  return <StaffScreen />;
 }

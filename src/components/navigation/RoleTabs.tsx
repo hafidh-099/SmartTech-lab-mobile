@@ -1,5 +1,6 @@
-import { Redirect, Tabs } from "expo-router";
+import { Redirect, Tabs, useSegments } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
 import { colors } from "@/theme/colors";
 import { useAuthStore } from "@/store/auth.store";
 import type { UserRole } from "@/types/auth";
@@ -19,12 +20,20 @@ function roleHome(role: UserRole | undefined) {
 
 export function RoleTabs({
   tabs,
+  hiddenRoutes,
   role,
 }: {
   tabs: RoleTab[];
+  hiddenRoutes: string[];
   role: Exclude<UserRole, "super_admin">;
 }) {
   const userRole = useAuthStore((state) => state.user?.role);
+  const segments = useSegments();
+  const isCalculatorDetail =
+    role === "technician" &&
+    segments.some((segment) =>
+      ["solution", "unit-conversion", "math"].includes(segment),
+    );
   if (userRole !== role) {
     return <Redirect href={roleHome(userRole)} />;
   }
@@ -38,23 +47,36 @@ export function RoleTabs({
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          height: 64,
-          paddingBottom: 8,
-          paddingTop: 6,
+          height: 72,
+          paddingBottom: 10,
+          paddingTop: 7,
+          display: isCalculatorDetail ? "none" : "flex",
         },
-        tabBarLabelStyle: { fontSize: 10, fontWeight: "600" },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
       }}
     >
-      {tabs.map((tab) => (
+      {[...tabs, ...hiddenRoutes.map((name) => ({ name, title: name, icon: "ellipse-outline" as const }))].map((tab) => (
         <Tabs.Screen
           key={tab.name}
           name={tab.name}
           options={{
             title: tab.title,
-            tabBarIcon: ({ color, size }) => {
+            ...(hiddenRoutes.includes(tab.name) ? { href: null } : {}),
+            tabBarIcon: ({ color, size, focused }) => {
               const iconColor =
                 typeof color === "string" ? color : colors.textMuted;
-              return <Ionicons name={tab.icon} color={iconColor} size={size} />;
+              const center = tab.name === "calculator";
+              return (
+                <View
+                  className={`${center ? "h-11 w-11 rounded-2xl" : ""} items-center justify-center ${center && focused ? "bg-blue-600" : ""}`}
+                >
+                  <Ionicons
+                    name={tab.icon}
+                    color={iconColor}
+                    size={Math.max(size, 26)}
+                  />
+                </View>
+              );
             },
           }}
         />

@@ -12,6 +12,7 @@ interface ScreenProps extends PropsWithChildren {
   scroll?: boolean;
   keyboard?: boolean;
   contentContainerStyle?: ScrollViewProps["contentContainerStyle"];
+  refreshControl?: ScrollViewProps["refreshControl"];
   className?: string;
   header?: ReactNode;
 }
@@ -21,12 +22,14 @@ export function Screen({
   scroll = false,
   keyboard = false,
   contentContainerStyle,
+  refreshControl,
   className = "",
   header,
 }: ScreenProps) {
   const content = scroll ? (
     <ScrollView
       keyboardShouldPersistTaps="handled"
+      refreshControl={refreshControl}
       contentContainerStyle={[{ flexGrow: 1, padding: 20 }, contentContainerStyle]}
     >
       {header}

@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from "@/components/PlaceholderScreen";
+import { Redirect } from "expo-router";
 
 export default function TechnicianEquipment() {
-  return <PlaceholderScreen title="Equipment" />;
+  return <Redirect href={"/(app)/inventory/equipment" as never} />;
 }

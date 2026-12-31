@@ -4,10 +4,10 @@ export default function TeacherLayout() {
   return (
     <RoleTabs
       role="teacher"
+      hiddenRoutes={["chemicals", "equipment", "breakages"]}
       tabs={[
-        { name: "dashboard", title: "Dashboard", icon: "grid-outline" },
-        { name: "chemicals", title: "Chemicals", icon: "flask-outline" },
-        { name: "equipment", title: "Equipment", icon: "construct-outline" },
+        { name: "dashboard", title: "Home", icon: "home-outline" },
+        { name: "inventory", title: "Inventory", icon: "archive-outline" },
         { name: "bookings", title: "My Bookings", icon: "calendar-outline" },
         { name: "profile", title: "Profile", icon: "person-outline" },
       ]}

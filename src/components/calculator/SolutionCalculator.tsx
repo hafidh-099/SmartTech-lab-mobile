@@ -36,19 +36,25 @@ const historySchema = z.array(
 );
 
 const modeOptions: readonly TabOption<SolutionMode>[] = [
-  { value: "solid", label: "Solid" },
+  { value: "solid", label: "Prepare from solid" },
   { value: "dilution", label: "Dilution" },
-  { value: "molarity", label: "Molarity" },
-  { value: "percent", label: "% w/v" },
+  { value: "molarity", label: "Molarity from mass" },
+  { value: "percent", label: "Percent concentration" },
 ];
 
 const compounds = [
   { name: "NaCl", mr: "58.44" },
   { name: "HCl", mr: "36.46" },
   { name: "NaOH", mr: "40.00" },
-  { name: "H₂SO₄", mr: "98.08" },
+  { name: "H2SO4", mr: "98.08" },
   { name: "KMnO₄", mr: "158.03" },
   { name: "CuSO₄", mr: "159.61" },
+  { name: "HNO3", mr: "63.01" },
+  { name: "CH3COOH", mr: "60.05" },
+  { name: "Na2CO3", mr: "105.99" },
+  { name: "KCl", mr: "74.55" },
+  { name: "CaCO3", mr: "100.09" },
+  { name: "Glucose", mr: "180.16" },
 ];
 
 const emptyValues: SolutionValues = {

@@ -1,5 +1,5 @@
-import { ChemicalsListScreen } from "@/components/ChemicalsListScreen";
+import { InventoryChooser } from "@/components/InventoryChooser";
 
 export default function DeanInventory() {
-  return <ChemicalsListScreen />;
+  return <InventoryChooser />;
 }

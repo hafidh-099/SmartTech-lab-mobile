@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from "@/components/PlaceholderScreen";
+import { HomeScreen } from "@/components/HomeScreen";
 
 export default function TechnicianDashboard() {
-  return <PlaceholderScreen title="Technician Dashboard" description="Inventory stats and recent lab activity will appear here." />;
+  return <HomeScreen />;
 }

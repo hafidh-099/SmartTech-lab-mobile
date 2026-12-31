@@ -1,0 +1,229 @@
+import { useEffect, useState } from "react";
+import { z } from "zod";
+import { Modal, Text, View } from "react-native";
+import type { Equipment } from "@/api/inventory";
+import { DateField, FilterChip, getApiErrorMessage } from "@/components/inventory/InventoryComponents";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { useAdjustEquipment, useRecordEquipmentService } from "@/hooks/inventory";
+import { dateKeyInEAT } from "@/lib/inventory-dates";
+import { isValidDateKey, isValidInventoryNumber } from "@/lib/inventory-validation";
+
+type QuantityAction = "in" | "out" | "adjust" | "restock";
+const actions: QuantityAction[] = ["in", "out", "adjust", "restock"];
+const adjustSchema = z.object({
+  action: z.enum(actions),
+  quantity: z.string().trim().min(1, "Quantity is required").refine(
+    (value) => isValidInventoryNumber(value),
+    "Quantity cannot be negative",
+  ),
+  reason: z.string().trim().max(255, "Reason must not exceed 255 characters"),
+}).superRefine((values, context) => {
+  if (values.action !== "adjust" && Number(values.quantity) <= 0) {
+    context.addIssue({
+      code: "custom",
+      path: ["quantity"],
+      message: "Quantity must be greater than zero",
+    });
+  }
+  if ((values.action === "in" || values.action === "out") && !values.reason) {
+    context.addIssue({
+      code: "custom",
+      path: ["reason"],
+      message: "Reason is required for this action",
+    });
+  }
+});
+
+export function EquipmentAdjustModal({
+  equipment,
+  visible,
+  onClose,
+}: {
+  equipment: Equipment | null;
+  visible: boolean;
+  onClose: () => void;
+}) {
+  const [action, setAction] = useState<QuantityAction>("in");
+  const [quantity, setQuantity] = useState("");
+  const [reason, setReason] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const mutation = useAdjustEquipment();
+
+  useEffect(() => {
+    if (!visible) return;
+    setAction("in");
+    setQuantity("");
+    setReason("");
+    setErrors({});
+    mutation.reset();
+  }, [mutation.reset, visible]);
+
+  function submit() {
+    if (!equipment) return;
+    const parsed = adjustSchema.safeParse({ action, quantity, reason });
+    if (!parsed.success) {
+      setErrors(Object.fromEntries(parsed.error.issues.map((issue) => [String(issue.path[0]), issue.message])));
+      return;
+    }
+    setErrors({});
+    mutation.mutate(
+      {
+        id: equipment.id,
+        action: parsed.data.action,
+        quantity: Number(parsed.data.quantity),
+        ...(parsed.data.reason ? { reason: parsed.data.reason } : {}),
+      },
+      {
+        onSuccess: () => {
+          setQuantity("");
+          setReason("");
+          onClose();
+        },
+      },
+    );
+  }
+
+  return (
+    <Modal transparent animationType="slide" visible={visible} onRequestClose={onClose}>
+      <View className="flex-1 justify-end bg-black/70 p-3">
+        <Card className="rounded-3xl p-5">
+          <Text className="mb-1 text-xl font-bold text-white">Adjust quantity</Text>
+          <Text className="mb-3 text-sm text-slate-400">
+            {equipment?.name} · current {equipment ? `${Number(equipment.currentQuantity)} ${equipment.unit}` : ""}
+          </Text>
+          <Text className="mb-2 text-sm font-medium text-slate-300">Action</Text>
+          <View className="flex-row flex-wrap">
+            {actions.map((value) => (
+              <FilterChip
+                key={value}
+                label={value === "adjust" ? "Set quantity" : value[0].toUpperCase() + value.slice(1)}
+                selected={action === value}
+                onPress={() => setAction(value)}
+              />
+            ))}
+          </View>
+          <Input
+            label={`Quantity (${equipment?.unit ?? ""})`}
+            value={quantity}
+            onChangeText={setQuantity}
+            keyboardType="decimal-pad"
+            inputMode="decimal"
+            error={errors.quantity}
+          />
+          <Input
+            label={action === "in" || action === "out" ? "Reason *" : "Reason (optional)"}
+            value={reason}
+            onChangeText={setReason}
+            maxLength={255}
+            error={errors.reason}
+          />
+          {mutation.isError ? (
+            <Text className="mb-3 text-sm text-red-300">{getApiErrorMessage(mutation.error)}</Text>
+          ) : null}
+          <View className="flex-row gap-3">
+            <Button className="flex-1" variant="secondary" onPress={onClose} disabled={mutation.isPending}>Cancel</Button>
+            <Button className="flex-1" onPress={submit} loading={mutation.isPending}>Save quantity</Button>
+          </View>
+        </Card>
+      </View>
+    </Modal>
+  );
+}
+
+const serviceSchema = z.object({
+  servicedAt: z.string().refine(isValidDateKey, "Service date is required"),
+  notes: z.string().trim().max(255, "Notes must not exceed 255 characters"),
+  nextServiceDate: z.string().nullable(),
+});
+
+export function EquipmentServiceModal({
+  equipment,
+  visible,
+  onClose,
+}: {
+  equipment: Equipment | null;
+  visible: boolean;
+  onClose: () => void;
+}) {
+  const [servicedAt, setServicedAt] = useState<string | null>(dateKeyInEAT());
+  const [notes, setNotes] = useState("");
+  const [nextServiceDate, setNextServiceDate] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const mutation = useRecordEquipmentService();
+
+  useEffect(() => {
+    if (!visible) return;
+    setServicedAt(dateKeyInEAT());
+    setNotes("");
+    setNextServiceDate(null);
+    setErrors({});
+    mutation.reset();
+  }, [mutation.reset, visible]);
+
+  function submit() {
+    const parsed = serviceSchema.safeParse({ servicedAt, notes, nextServiceDate });
+    if (!parsed.success) {
+      setErrors(Object.fromEntries(parsed.error.issues.map((issue) => [String(issue.path[0]), issue.message])));
+      return;
+    }
+    if (!equipment) return;
+    setErrors({});
+    mutation.mutate(
+      {
+        id: equipment.id,
+        servicedAt: parsed.data.servicedAt,
+        ...(parsed.data.notes ? { notes: parsed.data.notes } : {}),
+        ...(parsed.data.nextServiceDate ? { nextServiceDate: parsed.data.nextServiceDate } : {}),
+      },
+      {
+        onSuccess: () => {
+          setNotes("");
+          setNextServiceDate(null);
+          onClose();
+        },
+      },
+    );
+  }
+
+  return (
+    <Modal transparent animationType="slide" visible={visible} onRequestClose={onClose}>
+      <View className="flex-1 justify-end bg-black/70 p-3">
+        <Card className="rounded-3xl p-5">
+          <Text className="mb-1 text-xl font-bold text-white">Record service</Text>
+          <Text className="mb-4 text-sm text-slate-400">{equipment?.name}</Text>
+          <DateField
+            label="Serviced at"
+            value={servicedAt}
+            onChange={setServicedAt}
+            maximumDate={dateKeyInEAT()}
+            required
+            error={errors.servicedAt}
+          />
+          <Input
+            label="Notes (optional)"
+            value={notes}
+            onChangeText={setNotes}
+            maxLength={255}
+            error={errors.notes}
+          />
+          <DateField
+            label="Next service date (optional)"
+            value={nextServiceDate}
+            onChange={setNextServiceDate}
+            minimumDate={servicedAt ?? undefined}
+            error={errors.nextServiceDate}
+          />
+          {mutation.isError ? (
+            <Text className="mb-3 text-sm text-red-300">{getApiErrorMessage(mutation.error)}</Text>
+          ) : null}
+          <View className="flex-row gap-3">
+            <Button className="flex-1" variant="secondary" onPress={onClose} disabled={mutation.isPending}>Cancel</Button>
+            <Button className="flex-1" onPress={submit} loading={mutation.isPending}>Record service</Button>
+          </View>
+        </Card>
+      </View>
+    </Modal>
+  );
+}

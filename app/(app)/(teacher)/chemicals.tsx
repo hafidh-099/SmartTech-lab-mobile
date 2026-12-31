@@ -1,5 +1,5 @@
-import { ChemicalsListScreen } from "@/components/ChemicalsListScreen";
+import { Redirect } from "expo-router";
 
 export default function TeacherChemicals() {
-  return <ChemicalsListScreen teacherView />;
+  return <Redirect href={"/(app)/inventory/chemicals" as never} />;
 }

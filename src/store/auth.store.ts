@@ -12,6 +12,7 @@ const authUserSchema = z.object({
   id: z.string(),
   fullName: z.string(),
   email: z.string().default(""),
+  phone: z.string().nullable().optional(),
   role: z.enum(["dean", "technician", "teacher", "super_admin"]),
   schoolId: z.string().nullable(),
 });
@@ -23,6 +24,7 @@ interface AuthState {
   isHydrated: boolean;
   loadSession: () => Promise<void>;
   setSession: (user: AuthUser, tokens: AuthTokens) => Promise<void>;
+  updateUser: (updates: Partial<AuthUser>) => Promise<void>;
   updateTokens: (tokens: AuthTokens) => Promise<void>;
   clearSession: () => Promise<void>;
 }
@@ -79,6 +81,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken,
     });
+  },
+
+  updateUser: async (updates) => {
+    const user = get().user;
+    if (!user) return;
+    const updatedUser = { ...user, ...updates };
+    await AsyncStorage.setItem(USER_KEY, JSON.stringify(updatedUser));
+    set({ user: updatedUser });
   },
 
   updateTokens: async (tokens) => {
