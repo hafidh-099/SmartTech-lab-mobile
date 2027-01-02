@@ -1,5 +1,5 @@
 import { Alert, Text } from "react-native";
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Screen } from "@/components/ui/Screen";
@@ -8,6 +8,11 @@ import { useAuthStore } from "@/store/auth.store";
 
 export default function SuperAdminScreen() {
   const clearSession = useAuthStore((state) => state.clearSession);
+  const user = useAuthStore((state) => state.user);
+
+  if (user?.role !== "super_admin") {
+    return <Redirect href="/(auth)/login" />;
+  }
 
   async function logout() {
     let clearError: unknown;

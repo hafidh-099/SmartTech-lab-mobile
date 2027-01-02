@@ -15,6 +15,11 @@ export async function login(email: string, password: string) {
 
 export function authErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
+    const status = error.response?.status;
+    if (!error.response || (status !== undefined && status >= 500)) {
+      return "Unable to reach server. Check your connection.";
+    }
+
     const body: unknown = error.response?.data;
     if (typeof body === "object" && body !== null) {
       const payload = body as {
@@ -22,11 +27,20 @@ export function authErrorMessage(error: unknown): string {
         message?: unknown;
       };
       const message = payload.error?.message ?? payload.message;
-      if (typeof message === "string") return message;
+      if (typeof message === "string") {
+        if (
+          status === 401 &&
+          /invalid email or password/i.test(message)
+        ) {
+          return "Invalid email or password";
+        }
+        return message;
+      }
       if (Array.isArray(message)) {
         return message.filter((item): item is string => typeof item === "string").join("; ");
       }
     }
+    if (status === 401) return "Invalid email or password";
   }
-  return error instanceof Error ? error.message : "Unable to sign in right now";
+  return "Unable to reach server. Check your connection.";
 }
