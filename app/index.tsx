@@ -13,7 +13,7 @@ export default function IndexRoute() {
     return <Redirect href="/(app)/(dean)/dashboard" />;
   }
   if (user?.role === "super_admin") {
-    return <Redirect href="/(app)/super-admin" />;
+    return <Redirect href={"/(app)/(superadmin)/home" as never} />;
   }
   return <Redirect href="/(auth)/login" />;
 }

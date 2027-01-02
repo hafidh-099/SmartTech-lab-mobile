@@ -15,7 +15,7 @@ function dashboardPath(role: UserRole | undefined): string {
   if (role === "technician") return "/(app)/(technician)/dashboard";
   if (role === "teacher") return "/(app)/(teacher)/dashboard";
   if (role === "dean") return "/(app)/(dean)/dashboard";
-  return "/(app)/super-admin";
+  return "/(app)/(superadmin)/home";
 }
 
 function NavigationGuard() {

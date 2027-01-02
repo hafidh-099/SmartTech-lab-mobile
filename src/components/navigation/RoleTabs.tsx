@@ -15,6 +15,7 @@ function roleHome(role: UserRole | undefined) {
   if (role === "technician") return "/(app)/(technician)/dashboard";
   if (role === "teacher") return "/(app)/(teacher)/dashboard";
   if (role === "dean") return "/(app)/(dean)/dashboard";
+  if (role === "super_admin") return "/(app)/(superadmin)/home";
   return "/(app)/super-admin";
 }
 
@@ -35,7 +36,7 @@ export function RoleTabs({
       ["solution", "unit-conversion", "math"].includes(segment),
     );
   if (userRole !== role) {
-    return <Redirect href={roleHome(userRole)} />;
+    return <Redirect href={roleHome(userRole) as never} />;
   }
 
   return (

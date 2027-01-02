@@ -11,6 +11,7 @@ import {
   ScrollView,
   Text,
   TextInput,
+  type TextInputInstance,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -29,12 +30,12 @@ function dashboardForRole(role: string) {
   if (role === "technician") return "/(app)/(technician)/dashboard";
   if (role === "teacher") return "/(app)/(teacher)/dashboard";
   if (role === "dean") return "/(app)/(dean)/dashboard";
-  return "/(app)/super-admin";
+  return "/(app)/(superadmin)/home";
 }
 
 export default function LoginScreen() {
   const setSession = useAuthStore((state) => state.setSession);
-  const passwordInput = useRef<TextInput>(null);
+  const passwordInput = useRef<TextInputInstance>(null);
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
