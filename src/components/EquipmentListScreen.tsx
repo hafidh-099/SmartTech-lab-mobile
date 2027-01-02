@@ -86,7 +86,7 @@ export function EquipmentListScreen() {
       }
     >
       <InventoryPageHeader title="Equipment" />
-      <Text className="mb-4 text-sm text-slate-400">
+      <Text className="mb-4 text-sm text-muted-foreground">
         Apparatus, stock levels, and service schedule.
       </Text>
       {isTechnician ? (
@@ -104,7 +104,7 @@ export function EquipmentListScreen() {
         placeholder="Name"
         returnKeyType="search"
       />
-      <Text className="mb-2 text-sm font-medium text-slate-300">Status</Text>
+      <Text className="mb-2 text-sm font-medium text-muted-foreground">Status</Text>
       <FilterChips
         accessibilityLabel="Equipment status filters"
         options={equipmentStatuses.map((value) => ({
@@ -121,8 +121,8 @@ export function EquipmentListScreen() {
         <InventoryError error={query.error} onRetry={() => void query.refetch()} />
       ) : (query.data?.data.length ?? 0) === 0 ? (
         <Card>
-          <Text className="font-semibold text-white">No equipment found</Text>
-          <Text className="mt-1 text-sm text-slate-400">
+          <Text className="font-semibold text-foreground">No equipment found</Text>
+          <Text className="mt-1 text-sm text-muted-foreground">
             Adjust your search or filters, or add equipment to this inventory.
           </Text>
         </Card>
@@ -137,12 +137,12 @@ export function EquipmentListScreen() {
             <Card>
               <View className="flex-row items-start">
                 <View className="flex-1">
-                  <Text className="text-base font-semibold text-white">{equipment.name}</Text>
+                  <Text className="text-base font-semibold text-foreground">{equipment.name}</Text>
                   {equipment.category ? (
-                    <Text className="mt-1 text-sm text-slate-400">{equipment.category}</Text>
+                    <Text className="mt-1 text-sm text-muted-foreground">{equipment.category}</Text>
                   ) : null}
                   {equipment.serialNumber ? (
-                    <Text className="mt-1 text-xs text-slate-500">Serial {equipment.serialNumber}</Text>
+                    <Text className="mt-1 text-xs text-muted-foreground">Serial {equipment.serialNumber}</Text>
                   ) : null}
                 </View>
                 {isTechnician ? (
@@ -152,7 +152,7 @@ export function EquipmentListScreen() {
                       event.stopPropagation();
                       setSelected(equipment);
                     }}
-                    className="ml-2 h-10 w-10 items-center justify-center rounded-full bg-slate-700"
+                    className="ml-2 h-10 w-10 items-center justify-center rounded-full bg-surface-2"
                   >
                     <Ionicons name="ellipsis-vertical" size={20} color={colors.text} />
                   </Pressable>
@@ -160,7 +160,7 @@ export function EquipmentListScreen() {
               </View>
               <View className="mt-3 flex-row flex-wrap items-center gap-2">
                 <QuantityDisplay value={equipment.currentQuantity} unit={equipment.unit} />
-                <Text className="text-xs text-slate-500">
+                <Text className="text-xs text-muted-foreground">
                   min {Number(equipment.minThreshold).toLocaleString()} {equipment.unit}
                 </Text>
               </View>
@@ -168,7 +168,7 @@ export function EquipmentListScreen() {
                 <StatusBadge status={equipment.status} />
                 <ServiceDueBadge date={equipment.nextServiceDate} />
               </View>
-              <Text className="mt-3 text-xs text-slate-400">
+              <Text className="mt-3 text-xs text-muted-foreground">
                 Next service: {equipment.nextServiceDate ? formatDateInEAT(equipment.nextServiceDate) : "Not scheduled"}
               </Text>
             </Card>
@@ -206,9 +206,9 @@ function EquipmentActionMenu({
 }) {
   return (
     <Modal transparent animationType="fade" visible={equipment !== null} onRequestClose={onClose}>
-      <Pressable className="flex-1 justify-end bg-black/70 p-3" onPress={onClose}>
+      <Pressable className="flex-1 justify-end bg-overlay p-3" onPress={onClose}>
         <Card className="rounded-3xl p-5">
-          <Text className="mb-3 text-lg font-bold text-white">{equipment?.name}</Text>
+          <Text className="mb-3 text-lg font-bold text-foreground">{equipment?.name}</Text>
           <Button className="mb-2" onPress={() => onAction("edit")} variant="secondary">Edit</Button>
           <Button className="mb-2" onPress={() => onAction("adjust")} variant="secondary">Adjust quantity</Button>
           <Button

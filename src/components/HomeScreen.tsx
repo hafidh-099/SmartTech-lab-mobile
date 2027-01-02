@@ -77,35 +77,35 @@ export function HomeScreen() {
         <Pressable
           accessibilityLabel="Open menu"
           onPress={() => setDrawerVisible(true)}
-          className="h-11 w-11 items-center justify-center rounded-full bg-slate-800"
+          className="h-11 w-11 items-center justify-center rounded-full bg-surface"
         >
           <Ionicons name="menu-outline" size={27} color={colors.text} />
         </Pressable>
         <View className="mx-3 flex-1">
-          <Text className="text-lg font-bold text-white">
+          <Text className="text-lg font-bold text-foreground">
             Welcome back, {user?.fullName?.split(" ")[0] || "there"}
           </Text>
-          <Text className="mt-0.5 text-xs capitalize text-slate-400">
+          <Text className="mt-0.5 text-xs capitalize text-muted-foreground">
             {user?.role?.replace("_", " ")} · {schoolName || "SmartTech Lab"}
           </Text>
         </View>
         <Pressable
           accessibilityLabel="Open profile"
           onPress={() => openAction("profile")}
-          className="h-11 w-11 items-center justify-center rounded-full bg-blue-700"
+          className="h-11 w-11 items-center justify-center rounded-full bg-primary"
         >
-          <Text className="font-bold text-white">{initials(user?.fullName)}</Text>
+          <Text className="font-bold text-primary-foreground">{initials(user?.fullName)}</Text>
         </Pressable>
       </View>
 
-      <Card className="mb-5 border-blue-900 bg-slate-800">
-        <Text className="text-sm font-semibold uppercase tracking-wide text-blue-300">
+      <Card className="mb-5 border-primary bg-surface">
+        <Text className="text-sm font-semibold uppercase tracking-wide text-link">
           {homeHeadings[role]}
         </Text>
-        <Text className="mb-1 mt-2 text-xl font-bold leading-7 text-white">
+        <Text className="mb-1 mt-2 text-xl font-bold leading-7 text-foreground">
           {user?.fullName || "Lab team"} · {roleName}
         </Text>
-        <Text className="text-sm leading-5 text-slate-300">
+        <Text className="text-sm leading-5 text-muted-foreground">
           {schoolName
             ? `${schoolName} · Your lab essentials in one place.`
             : "Your lab essentials in one place."}
@@ -113,7 +113,7 @@ export function HomeScreen() {
       </Card>
 
       <View className="mb-3 flex-row items-center justify-between">
-        <Text className="text-lg font-bold text-white">Quick actions</Text>
+        <Text className="text-lg font-bold text-foreground">Quick actions</Text>
       </View>
       <View className="mb-4 flex-row flex-wrap justify-between">
         {roleActions.map((action) => (
@@ -121,31 +121,31 @@ export function HomeScreen() {
             accessibilityRole="button"
             key={action.label}
             onPress={() => openAction(action.page)}
-            className={`mb-3 rounded-2xl border border-slate-700 bg-slate-800 p-3 ${roleActions.length === 1 ? "w-full flex-row items-center" : "w-[48%]"}`}
+            className={`mb-3 rounded-2xl border border-border bg-surface p-3 ${roleActions.length === 1 ? "w-full flex-row items-center" : "w-[48%]"}`}
           >
             <View
-              className={`h-12 w-12 items-center justify-center rounded-2xl bg-slate-700 ${roleActions.length === 1 ? "mr-3" : "mb-2"}`}
+              className={`h-12 w-12 items-center justify-center rounded-2xl bg-surface-2 ${roleActions.length === 1 ? "mr-3" : "mb-2"}`}
             >
               <Ionicons name={action.icon} size={25} color={colors.primaryLight} />
             </View>
-            <Text className="font-semibold text-slate-100">{action.label}</Text>
+            <Text className="font-semibold text-foreground">{action.label}</Text>
           </Pressable>
         ))}
       </View>
 
-      <Card className="mb-5 flex-row items-center border-green-900">
-        <View className="mr-3 h-11 w-11 items-center justify-center rounded-full bg-green-950">
+      <Card className="mb-5 flex-row items-center border-success">
+        <View className="mr-3 h-11 w-11 items-center justify-center rounded-full bg-success-soft">
           <Ionicons name="checkmark-circle-outline" size={25} color={colors.success} />
         </View>
         <View className="flex-1">
-          <Text className="font-semibold text-white">
+          <Text className="font-semibold text-foreground">
             {role === "technician"
               ? "Inventory check-in"
               : role === "teacher"
                 ? "Booking updates"
                 : "School activity"}
           </Text>
-          <Text className="mt-1 text-sm text-slate-400">
+          <Text className="mt-1 text-sm text-muted-foreground">
             All good — you’re all caught up.
           </Text>
         </View>

@@ -55,24 +55,24 @@ function PersonCard({
   return (
     <Card className="mb-3">
       <View className="flex-row items-start">
-        <View className="mr-3 h-11 w-11 items-center justify-center rounded-full bg-blue-950">
-          <Text className="font-bold text-blue-200">
+        <View className="mr-3 h-11 w-11 items-center justify-center rounded-full bg-primary-soft">
+          <Text className="font-bold text-link">
             {person.fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "?"}
           </Text>
         </View>
         <View className="flex-1">
-          <Text className="font-semibold text-white">{person.fullName}</Text>
-          <Text className="mt-1 text-sm text-slate-400">{person.email}</Text>
+          <Text className="font-semibold text-foreground">{person.fullName}</Text>
+          <Text className="mt-1 text-sm text-muted-foreground">{person.email}</Text>
           {person.school ? (
             <Pressable onPress={() => router.push(`/(app)/(superadmin)/school/${person.school?.id}` as never)}>
-              <Text className="mt-1 text-xs text-blue-300">{person.school.name}</Text>
+              <Text className="mt-1 text-xs text-link">{person.school.name}</Text>
             </Pressable>
           ) : null}
           <View className="mt-3 flex-row flex-wrap gap-2">
             <StatusBadge status={person.role} />
             <StatusBadge status={person.status} />
           </View>
-          <Text className="mt-3 text-xs text-slate-500">
+          <Text className="mt-3 text-xs text-muted-foreground">
             Last login: {person.lastLoginAt ? new Date(person.lastLoginAt).toLocaleString() : "Never"}
           </Text>
         </View>
@@ -92,10 +92,10 @@ function PersonCard({
           </Button>
         </View>
       ) : (
-        <Text className="mt-3 text-xs text-slate-500">Super administrator accounts are protected.</Text>
+        <Text className="mt-3 text-xs text-muted-foreground">Super administrator accounts are protected.</Text>
       )}
       {kind === "deans" && person.status === "inactive" ? (
-        <Text className="mt-2 text-xs text-amber-300">This dean’s school subscription may be locked.</Text>
+        <Text className="mt-2 text-xs text-warning-soft-foreground">This dean’s school subscription may be locked.</Text>
       ) : null}
     </Card>
   );
@@ -216,25 +216,25 @@ export function PeopleScreen({ kind }: { kind: PeopleKind }) {
       />
       {kind === "users" ? (
         <>
-          <Text className="mb-1 text-sm font-medium text-slate-300">Role</Text>
+          <Text className="mb-1 text-sm font-medium text-muted-foreground">Role</Text>
           <FilterChips options={roleOptions} value={role} onChange={(value) => { setRole(value); setPage(1); }} />
         </>
       ) : null}
-      <Text className="mb-1 text-sm font-medium text-slate-300">School</Text>
+      <Text className="mb-1 text-sm font-medium text-muted-foreground">School</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Choose a school filter"
         onPress={() => setSchoolPickerOpen(true)}
-        className="mb-3 min-h-11 flex-row items-center justify-between rounded-xl border border-slate-700 bg-slate-800 px-3"
+        className="mb-3 min-h-11 flex-row items-center justify-between rounded-xl border border-border bg-surface px-3"
       >
-        <Text className="text-sm text-slate-100">{schoolId === "all" ? "All schools" : selectedSchoolName ?? "Selected school"}</Text>
-        <Text className="text-xs text-blue-300">Change</Text>
+        <Text className="text-sm text-foreground">{schoolId === "all" ? "All schools" : selectedSchoolName ?? "Selected school"}</Text>
+        <Text className="text-xs text-link">Change</Text>
       </Pressable>
-      <Text className="mb-1 text-sm font-medium text-slate-300">Status</Text>
+      <Text className="mb-1 text-sm font-medium text-muted-foreground">Status</Text>
       <FilterChips options={statusOptions} value={status} onChange={(value) => { setStatus(value); setPage(1); }} />
       {mutationError ? (
-        <Card className="mb-3 border-red-900">
-          <Text className="text-sm text-red-300">{apiErrorMessage(mutationError, "The account action could not be completed.")}</Text>
+        <Card className="mb-3 border-destructive">
+          <Text className="text-sm text-destructive-soft-foreground">{apiErrorMessage(mutationError, "The account action could not be completed.")}</Text>
         </Card>
       ) : null}
       {people.length ? (
@@ -250,8 +250,8 @@ export function PeopleScreen({ kind }: { kind: PeopleKind }) {
         ))
       ) : (
         <Card>
-          <Text className="font-semibold text-white">No {kind} found</Text>
-          <Text className="mt-1 text-sm text-slate-400">
+          <Text className="font-semibold text-foreground">No {kind} found</Text>
+          <Text className="mt-1 text-sm text-muted-foreground">
             {searchTerm ? "Try a different search." : "There are no accounts matching these filters."}
           </Text>
         </Card>
@@ -259,7 +259,7 @@ export function PeopleScreen({ kind }: { kind: PeopleKind }) {
       {meta && meta.totalPages > 1 ? (
         <View className="my-2 flex-row items-center justify-between">
           <Button variant="secondary" disabled={page <= 1} onPress={() => setPage((value) => value - 1)}>Previous</Button>
-          <Text className="text-sm text-slate-400">Page {meta.page} of {meta.totalPages}</Text>
+          <Text className="text-sm text-muted-foreground">Page {meta.page} of {meta.totalPages}</Text>
           <Button variant="secondary" disabled={page >= meta.totalPages} onPress={() => setPage((value) => value + 1)}>Next</Button>
         </View>
       ) : null}
@@ -269,32 +269,32 @@ export function PeopleScreen({ kind }: { kind: PeopleKind }) {
         animationType="fade"
         onRequestClose={() => setSchoolPickerOpen(false)}
       >
-        <View className="flex-1 justify-center bg-black/70 px-4 py-8">
+        <View className="flex-1 justify-center bg-overlay px-4 py-8">
           <Card className="max-h-[80%]">
             <View className="mb-3 flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-white">Filter by school</Text>
-              <Pressable accessibilityLabel="Close school picker" onPress={() => setSchoolPickerOpen(false)}><Text className="px-2 py-1 text-blue-300">Close</Text></Pressable>
+              <Text className="text-lg font-bold text-foreground">Filter by school</Text>
+              <Pressable accessibilityLabel="Close school picker" onPress={() => setSchoolPickerOpen(false)}><Text className="px-2 py-1 text-link">Close</Text></Pressable>
             </View>
             <Input label="Search schools" value={schoolSearch} onChangeText={setSchoolSearch} placeholder="School name, code, or email" autoCapitalize="none" />
             <ScrollView className="max-h-96">
               <Pressable
                 onPress={() => { setSchoolId("all"); setPage(1); setSchoolPickerOpen(false); }}
-                className="border-b border-slate-700 py-3"
+                className="border-b border-border py-3"
               >
-                <Text className="font-semibold text-slate-100">All schools</Text>
+                <Text className="font-semibold text-foreground">All schools</Text>
               </Pressable>
               {schoolOptionsQuery.data?.data.map((school) => (
                 <Pressable
                   key={school.id}
                   onPress={() => { setSchoolId(school.id); setPage(1); setSchoolPickerOpen(false); }}
-                  className="border-b border-slate-700 py-3"
+                  className="border-b border-border py-3"
                 >
-                  <Text className="font-semibold text-slate-100">{school.name}</Text>
-                  <Text className="mt-1 text-xs text-slate-400">{school.schoolCode} · {school.region ?? "Region not set"}</Text>
+                  <Text className="font-semibold text-foreground">{school.name}</Text>
+                  <Text className="mt-1 text-xs text-muted-foreground">{school.schoolCode} · {school.region ?? "Region not set"}</Text>
                 </Pressable>
               ))}
-              {schoolOptionsQuery.isError ? <Text className="py-3 text-sm text-red-300">Could not load schools.</Text> : null}
-              {schoolOptionsQuery.isFetching ? <Text className="py-3 text-sm text-slate-400">Loading schools…</Text> : null}
+              {schoolOptionsQuery.isError ? <Text className="py-3 text-sm text-destructive-soft-foreground">Could not load schools.</Text> : null}
+              {schoolOptionsQuery.isFetching ? <Text className="py-3 text-sm text-muted-foreground">Loading schools…</Text> : null}
             </ScrollView>
           </Card>
         </View>

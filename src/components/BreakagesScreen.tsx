@@ -189,7 +189,7 @@ export function BreakagesScreen() {
     return (
       <Screen>
         <Card>
-          <Text className="font-semibold text-white">Breakages are available to Deans and Technicians.</Text>
+          <Text className="font-semibold text-foreground">Breakages are available to Deans and Technicians.</Text>
         </Card>
       </Screen>
     );
@@ -220,23 +220,23 @@ export function BreakagesScreen() {
         />
       }
     >
-      <Text className="text-2xl font-bold text-white">Breakages</Text>
-      <Text className="mb-4 mt-1 text-sm text-slate-400">
+      <Text className="text-2xl font-bold text-foreground">Breakages</Text>
+      <Text className="mb-4 mt-1 text-sm text-muted-foreground">
         Track damaged items and associated student penalties.
       </Text>
 
       <Card className="mb-4">
-        <Text className="text-sm font-medium text-slate-300">Total unpaid</Text>
+        <Text className="text-sm font-medium text-muted-foreground">Total unpaid</Text>
         {summaryQuery.isLoading && !summaryQuery.data ? (
           <ActivityIndicator className="mt-3 self-start" color={colors.primaryLight} />
         ) : summaryQuery.isError && !summaryQuery.data ? (
-          <Text className="mt-2 text-sm text-red-300">Summary unavailable.</Text>
+          <Text className="mt-2 text-sm text-destructive-soft-foreground">Summary unavailable.</Text>
         ) : (
           <>
-            <Text className="mt-1 text-2xl font-bold text-amber-300">
+            <Text className="mt-1 text-2xl font-bold text-warning-soft-foreground">
               {formatTzs(summaryQuery.data?.totalUnpaid ?? 0)}
             </Text>
-            <Text className="mt-1 text-sm text-slate-400">
+            <Text className="mt-1 text-sm text-muted-foreground">
               {summaryQuery.data?.countByStatus.unpaid ?? 0} unpaid breakages
             </Text>
           </>
@@ -261,14 +261,14 @@ export function BreakagesScreen() {
         placeholder="Student, class, or item"
         returnKeyType="search"
       />
-      <Text className="mb-1 text-sm font-medium text-slate-300">Status</Text>
+      <Text className="mb-1 text-sm font-medium text-muted-foreground">Status</Text>
       <FilterChips
         accessibilityLabel="Breakage status filters"
         options={statusOptions}
         selected={status}
         onChange={changeStatus}
       />
-      <Text className="mb-1 text-sm font-medium text-slate-300">Item type</Text>
+      <Text className="mb-1 text-sm font-medium text-muted-foreground">Item type</Text>
       <FilterChips
         accessibilityLabel="Breakage item type filters"
         options={itemOptions}
@@ -280,8 +280,8 @@ export function BreakagesScreen() {
         <ActivityIndicator className="mt-8" color={colors.primaryLight} />
       ) : query.isError && !query.data ? (
         <Card>
-          <Text className="font-semibold text-red-300">Could not load breakages</Text>
-          <Text className="mt-2 text-sm text-slate-300">
+          <Text className="font-semibold text-destructive-soft-foreground">Could not load breakages</Text>
+          <Text className="mt-2 text-sm text-muted-foreground">
             {apiErrorMessage(query.error, "Please try again.")}
           </Text>
           <Button className="mt-4" variant="secondary" onPress={() => void query.refetch()}>
@@ -290,8 +290,8 @@ export function BreakagesScreen() {
         </Card>
       ) : breakages.length === 0 ? (
         <Card>
-          <Text className="font-semibold text-white">No breakages found</Text>
-          <Text className="mt-1 text-sm text-slate-400">
+          <Text className="font-semibold text-foreground">No breakages found</Text>
+          <Text className="mt-1 text-sm text-muted-foreground">
             {debouncedSearch ? "Try another search or filter." : "There are no breakages to show."}
           </Text>
         </Card>
@@ -318,7 +318,7 @@ export function BreakagesScreen() {
           >
             Previous
           </Button>
-          <Text className="text-sm text-slate-400">
+          <Text className="text-sm text-muted-foreground">
             Page {query.data.meta.page} of {query.data.meta.totalPages}
           </Text>
           <Button
@@ -421,22 +421,22 @@ function BreakageCard({
       <Pressable accessibilityRole="button" onPress={onDetails}>
         <View className="flex-row items-start justify-between">
           <View className="flex-1 pr-2">
-            <Text className="text-base font-semibold text-white">{breakage.studentName}</Text>
-            <Text className="mt-1 text-sm text-slate-400">{breakage.studentClass}</Text>
+            <Text className="text-base font-semibold text-foreground">{breakage.studentName}</Text>
+            <Text className="mt-1 text-sm text-muted-foreground">{breakage.studentClass}</Text>
           </View>
           <BreakageStatusBadge status={breakage.status} />
         </View>
-        <Text className="mt-3 text-sm font-medium text-blue-200">
+        <Text className="mt-3 text-sm font-medium text-link">
           {breakage.itemName}
           {equipment?.category ? ` · ${equipment.category}` : ""}
         </Text>
-        <Text className="mt-1 text-sm text-slate-300">
+        <Text className="mt-1 text-sm text-muted-foreground">
           {breakage.quantity} {breakage.itemType === "chemical" ? "units" : "items"} · {formatTzs(breakage.penaltyAmount)}
         </Text>
-        <Text className="mt-2 text-xs text-slate-500">
+        <Text className="mt-2 text-xs text-muted-foreground">
           {formatTimestamp(breakage.createdAt)} · Logged by {breakage.loggedBy?.fullName ?? "Unknown"}
         </Text>
-        <Text className="mt-2 text-xs font-medium text-blue-300">View details</Text>
+        <Text className="mt-2 text-xs font-medium text-link">View details</Text>
       </Pressable>
       {canManage ? (
         <View className="mt-3 flex-row gap-2">
@@ -463,13 +463,13 @@ function BreakageDetailModal({
 }) {
   return (
     <Modal transparent animationType="slide" visible={breakage !== null} onRequestClose={onClose}>
-      <View className="flex-1 justify-end bg-black/70">
-        <View className="max-h-[85%] rounded-t-3xl border border-slate-700 bg-slate-900 p-5">
+      <View className="flex-1 justify-end bg-overlay">
+        <View className="max-h-[85%] rounded-t-3xl border border-border bg-background p-5">
           <ScrollView>
             <View className="mb-4 flex-row items-center justify-between">
-              <Text className="flex-1 pr-3 text-xl font-bold text-white">Breakage details</Text>
+              <Text className="flex-1 pr-3 text-xl font-bold text-foreground">Breakage details</Text>
               <Pressable onPress={onClose} accessibilityRole="button">
-                <Text className="px-2 py-1 text-blue-300">Close</Text>
+                <Text className="px-2 py-1 text-link">Close</Text>
               </Pressable>
             </View>
             {breakage ? (
@@ -502,9 +502,9 @@ function BreakageDetailModal({
 
 function DetailLine({ label, value }: { label: string; value: string }) {
   return (
-    <View className="mb-3 border-b border-slate-800 pb-3">
-      <Text className="text-xs uppercase text-slate-500">{label}</Text>
-      <Text className="mt-1 text-sm text-slate-100">{value}</Text>
+    <View className="mb-3 border-b border-border pb-3">
+      <Text className="text-xs uppercase text-muted-foreground">{label}</Text>
+      <Text className="mt-1 text-sm text-foreground">{value}</Text>
     </View>
   );
 }
@@ -612,17 +612,17 @@ function LogBreakageModal({
 
   return (
     <Modal transparent animationType="slide" visible={visible} onRequestClose={close}>
-      <View className="flex-1 justify-end bg-black/70">
+      <View className="flex-1 justify-end bg-overlay">
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <View className="max-h-[90%] rounded-t-3xl border border-slate-700 bg-slate-900 p-5">
+          <View className="max-h-[90%] rounded-t-3xl border border-border bg-background p-5">
             <ScrollView keyboardShouldPersistTaps="handled">
               <View className="mb-4 flex-row items-center justify-between">
-                <Text className="text-xl font-bold text-white">Log breakage</Text>
+                <Text className="text-xl font-bold text-foreground">Log breakage</Text>
                 <Pressable onPress={close} accessibilityRole="button">
-                  <Text className="px-2 py-1 text-blue-300">Close</Text>
+                  <Text className="px-2 py-1 text-link">Close</Text>
                 </Pressable>
               </View>
-              <Text className="mb-2 text-sm font-medium text-slate-300">Item type</Text>
+              <Text className="mb-2 text-sm font-medium text-muted-foreground">Item type</Text>
               <FilterChips
                 accessibilityLabel="Breakage inventory type"
                 options={[
@@ -646,11 +646,11 @@ function LogBreakageModal({
                 }}
                 placeholder={`Choose ${itemType}`}
               />
-              {errors.itemId ? <Text className="-mt-3 mb-3 text-xs text-red-400">{errors.itemId}</Text> : null}
+              {errors.itemId ? <Text className="-mt-3 mb-3 text-xs text-destructive-soft-foreground">{errors.itemId}</Text> : null}
               {selectedItem ? (
                 <Card className="mb-3">
-                  <Text className="font-semibold text-white">{selectedItem.name}</Text>
-                  <Text className="mt-1 text-sm text-slate-300">
+                  <Text className="font-semibold text-foreground">{selectedItem.name}</Text>
+                  <Text className="mt-1 text-sm text-muted-foreground">
                     Available: {quantityText(selectedItem.currentQuantity, selectedItem.unit)}
                   </Text>
                 </Card>
@@ -659,7 +659,7 @@ function LogBreakageModal({
                 <ActivityIndicator className="mb-3" color={colors.primaryLight} />
               ) : null}
               {errorInventory ? (
-                <Text className="mb-3 text-sm text-red-300">{errorInventory}</Text>
+                <Text className="mb-3 text-sm text-destructive-soft-foreground">{errorInventory}</Text>
               ) : null}
               <Input
                 label="Student name"
@@ -697,7 +697,7 @@ function LogBreakageModal({
                 maxLength={4000}
                 error={errors.notes}
               />
-              <Text className="mb-4 text-xs text-slate-500">
+              <Text className="mb-4 text-xs text-muted-foreground">
                 Inventory stock is deducted by the backend when the breakage is saved.
               </Text>
               <Button
@@ -761,10 +761,10 @@ function PaymentModal({
         setFieldError("");
       }}
     >
-      <View className="flex-1 justify-center bg-black/70 p-5">
+      <View className="flex-1 justify-center bg-overlay p-5">
         <Card>
-          <Text className="mb-2 text-lg font-bold text-white">Record payment</Text>
-          <Text className="mb-4 text-sm text-slate-400">
+          <Text className="mb-2 text-lg font-bold text-foreground">Record payment</Text>
+          <Text className="mb-4 text-sm text-muted-foreground">
             Remaining balance: {formatTzs(remaining)}
           </Text>
           <Input
@@ -780,7 +780,7 @@ function PaymentModal({
             onChangeText={setNote}
             maxLength={500}
           />
-          {error ? <Text className="mb-3 text-sm text-red-300">{error}</Text> : null}
+          {error ? <Text className="mb-3 text-sm text-destructive-soft-foreground">{error}</Text> : null}
           <View className="flex-row gap-3">
             <Button className="flex-1" variant="secondary" onPress={onClose} disabled={pending}>
               Cancel
@@ -830,10 +830,10 @@ function WaiveModal({
         setFieldError("");
       }}
     >
-      <View className="flex-1 justify-center bg-black/70 p-5">
+      <View className="flex-1 justify-center bg-overlay p-5">
         <Card>
-          <Text className="mb-2 text-lg font-bold text-white">Waive breakage</Text>
-          <Text className="mb-4 text-sm text-slate-400">
+          <Text className="mb-2 text-lg font-bold text-foreground">Waive breakage</Text>
+          <Text className="mb-4 text-sm text-muted-foreground">
             Waiving restores the linked item quantity where possible.
           </Text>
           <Input
@@ -844,7 +844,7 @@ function WaiveModal({
             maxLength={4000}
             error={fieldError}
           />
-          {error ? <Text className="mb-3 text-sm text-red-300">{error}</Text> : null}
+          {error ? <Text className="mb-3 text-sm text-destructive-soft-foreground">{error}</Text> : null}
           <View className="flex-row gap-3">
             <Button className="flex-1" variant="secondary" onPress={onClose} disabled={pending}>
               Cancel

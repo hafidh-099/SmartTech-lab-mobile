@@ -106,7 +106,7 @@ export function ChemicalsListScreen() {
       }
     >
       <InventoryPageHeader title="Chemicals" />
-      <Text className="mb-4 text-sm text-slate-400">
+      <Text className="mb-4 text-sm text-muted-foreground">
         Chemical stock, expiry dates, and inventory activity.
       </Text>
       {isTechnician ? (
@@ -125,7 +125,7 @@ export function ChemicalsListScreen() {
         autoCapitalize="none"
         returnKeyType="search"
       />
-      <Text className="mb-2 text-sm font-medium text-slate-300">Status</Text>
+      <Text className="mb-2 text-sm font-medium text-muted-foreground">Status</Text>
       <FilterChips
         accessibilityLabel="Chemical status filters"
         options={statuses.map((value) => ({
@@ -135,12 +135,12 @@ export function ChemicalsListScreen() {
         selected={status}
         onChange={setStatus}
       />
-      <View className="mb-4 flex-row items-center justify-between rounded-xl bg-slate-800 px-4 py-3">
-        <Text className="text-sm text-slate-200">Include inactive</Text>
+      <View className="mb-4 flex-row items-center justify-between rounded-xl bg-surface px-4 py-3">
+        <Text className="text-sm text-foreground">Include inactive</Text>
         <Switch
           value={includeInactive}
           onValueChange={setIncludeInactive}
-          trackColor={{ false: "#475569", true: "#2563eb" }}
+          trackColor={{ false: colors.border, true: colors.primary }}
         />
       </View>
 
@@ -150,8 +150,8 @@ export function ChemicalsListScreen() {
         <InventoryError error={query.error} onRetry={() => void query.refetch()} />
       ) : chemicals.length === 0 ? (
         <Card>
-          <Text className="font-semibold text-white">No chemicals found</Text>
-          <Text className="mt-1 text-sm text-slate-400">
+          <Text className="font-semibold text-foreground">No chemicals found</Text>
+          <Text className="mt-1 text-sm text-muted-foreground">
             Adjust your search or filters, or add a chemical to this inventory.
           </Text>
         </Card>
@@ -166,9 +166,9 @@ export function ChemicalsListScreen() {
             <Card>
               <View className="flex-row items-start">
                 <View className="flex-1">
-                  <Text className="text-base font-semibold text-white">{chemical.name}</Text>
+                  <Text className="text-base font-semibold text-foreground">{chemical.name}</Text>
                   {chemical.formula ? (
-                    <Text className="mt-1 font-mono text-sm text-slate-400">{chemical.formula}</Text>
+                    <Text className="mt-1 font-mono text-sm text-muted-foreground">{chemical.formula}</Text>
                   ) : null}
                 </View>
                 {isTechnician && chemical.isActive ? (
@@ -178,7 +178,7 @@ export function ChemicalsListScreen() {
                       event.stopPropagation();
                       setSelected(chemical);
                     }}
-                    className="ml-2 h-10 w-10 items-center justify-center rounded-full bg-slate-700"
+                    className="ml-2 h-10 w-10 items-center justify-center rounded-full bg-surface-2"
                   >
                     <Ionicons name="ellipsis-vertical" size={20} color={colors.text} />
                   </Pressable>
@@ -186,7 +186,7 @@ export function ChemicalsListScreen() {
               </View>
               <View className="mt-3 flex-row flex-wrap items-center gap-2">
                 <QuantityDisplay value={chemical.currentQuantity} unit={chemical.unit} />
-                <Text className="text-xs text-slate-500">
+                <Text className="text-xs text-muted-foreground">
                   min {Number(chemical.minThreshold).toLocaleString()} {chemical.unit}
                 </Text>
               </View>
@@ -195,7 +195,7 @@ export function ChemicalsListScreen() {
                 <StatusBadge status={chemical.isActive ? "active" : "inactive"} />
                 <ExpiryBadge expiryDate={chemical.expiryDate} />
               </View>
-              <Text className="mt-3 text-xs text-slate-400">
+              <Text className="mt-3 text-xs text-muted-foreground">
                 Expiry: {chemical.expiryDate ? chemical.expiryDate.slice(0, 10) : "Not set"}
               </Text>
             </Card>
@@ -252,9 +252,9 @@ function ModalActionMenu({
 }) {
   return (
     <Modal transparent animationType="fade" visible={chemical !== null} onRequestClose={onClose}>
-      <Pressable className="flex-1 justify-end bg-black/70 p-3" onPress={onClose}>
+      <Pressable className="flex-1 justify-end bg-overlay p-3" onPress={onClose}>
         <Card className="rounded-3xl p-5">
-          <Text className="mb-3 text-lg font-bold text-white">{chemical?.name}</Text>
+          <Text className="mb-3 text-lg font-bold text-foreground">{chemical?.name}</Text>
           <Button className="mb-2" onPress={() => onAction("edit")} variant="secondary">Edit</Button>
           <Button className="mb-2" onPress={() => onAction("restock")} variant="secondary">Restock</Button>
           <Button onPress={() => onAction("deactivate")} variant="danger">Deactivate</Button>

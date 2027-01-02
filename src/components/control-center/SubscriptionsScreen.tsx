@@ -50,26 +50,26 @@ function SubscriptionCard({
         onPress={() => router.push(`/(app)/(superadmin)/school/${school.id}` as never)}
       >
         <View className="flex-row items-start">
-          <View className="mr-3 h-11 w-11 items-center justify-center rounded-xl bg-slate-700">
+          <View className="mr-3 h-11 w-11 items-center justify-center rounded-xl bg-surface-2">
             <Ionicons name="card-outline" size={22} color={colors.primaryLight} />
           </View>
           <View className="flex-1 pr-2">
-            <Text className="font-semibold text-white">{school.name}</Text>
-            <Text className="mt-1 text-xs text-slate-400">{school.schoolCode}</Text>
+            <Text className="font-semibold text-foreground">{school.name}</Text>
+            <Text className="mt-1 text-xs text-muted-foreground">{school.schoolCode}</Text>
           </View>
           <StatusBadge status={school.computedState} />
         </View>
       </Pressable>
-      <View className="mt-4 flex-row items-center justify-between border-t border-slate-700 pt-3">
+      <View className="mt-4 flex-row items-center justify-between border-t border-border pt-3">
           <View>
-            <Text className="text-[11px] uppercase tracking-wide text-slate-500">License expiry</Text>
-            <Text className="mt-1 text-sm text-slate-100">
+            <Text className="text-[11px] uppercase tracking-wide text-muted-foreground">License expiry</Text>
+            <Text className="mt-1 text-sm text-foreground">
               {school.licenseExpiryDate ? new Date(school.licenseExpiryDate).toLocaleDateString() : "Not set"}
             </Text>
           </View>
           <View className="items-end">
-            <Text className="text-[11px] uppercase tracking-wide text-slate-500">Time remaining</Text>
-            <Text className="mt-1 text-sm font-semibold text-slate-100">
+            <Text className="text-[11px] uppercase tracking-wide text-muted-foreground">Time remaining</Text>
+            <Text className="mt-1 text-sm font-semibold text-foreground">
               {school.daysRemaining === null ? "—" : `${school.daysRemaining} days`}
             </Text>
           </View>
@@ -176,27 +176,27 @@ export function SubscriptionsScreen() {
           <MetricCard label="Locked" value={counts.locked} icon="lock-closed-outline" tone="amber" />
         </View>
       ) : summary.isError ? (
-        <Card className="mb-3 border-amber-900">
-          <Text className="text-sm text-amber-200">Subscription summary is unavailable.</Text>
+        <Card className="mb-3 border-warning">
+          <Text className="text-sm text-warning-soft-foreground">Subscription summary is unavailable.</Text>
           <Pressable onPress={() => void summary.refetch()} className="mt-2">
-            <Text className="font-semibold text-blue-300">Retry summary</Text>
+            <Text className="font-semibold text-link">Retry summary</Text>
           </Pressable>
         </Card>
       ) : null}
-      <Text className="mb-1 text-sm font-medium text-slate-300">Status</Text>
+      <Text className="mb-1 text-sm font-medium text-muted-foreground">Status</Text>
       <FilterChips options={statusOptions} value={status} onChange={(value) => { setStatus(value); setPage(1); }} />
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected: expiringOnly }}
         onPress={() => { setExpiringOnly((value) => !value); setPage(1); }}
-        className={`mb-4 flex-row items-center rounded-xl border p-3 ${expiringOnly ? "border-blue-600 bg-blue-950" : "border-slate-700 bg-slate-800"}`}
+        className={`mb-4 flex-row items-center rounded-xl border p-3 ${expiringOnly ? "border-primary bg-primary-soft" : "border-border bg-surface"}`}
       >
         <Ionicons name={expiringOnly ? "checkbox" : "square-outline"} size={20} color={expiringOnly ? colors.primaryLight : colors.textMuted} />
-        <Text className="ml-2 text-sm text-slate-100">Expiring within 30 days</Text>
+        <Text className="ml-2 text-sm text-foreground">Expiring within 30 days</Text>
       </Pressable>
       {lockSchool.isError || unlockSchool.isError ? (
-        <Card className="mb-3 border-red-900">
-          <Text className="text-sm text-red-200">
+        <Card className="mb-3 border-destructive">
+          <Text className="text-sm text-destructive-soft-foreground">
             {lockSchool.isError
               ? apiErrorMessage(lockSchool.error, "Could not lock the school.")
               : apiErrorMessage(unlockSchool.error, "Could not unlock the school.")}
@@ -213,14 +213,14 @@ export function SubscriptionsScreen() {
         />
       )) : (
         <Card>
-          <Text className="font-semibold text-white">No subscriptions found</Text>
-          <Text className="mt-1 text-sm text-slate-400">Try another status filter.</Text>
+          <Text className="font-semibold text-foreground">No subscriptions found</Text>
+          <Text className="mt-1 text-sm text-muted-foreground">Try another status filter.</Text>
         </Card>
       )}
       {meta && meta.totalPages > 1 ? (
         <View className="my-2 flex-row items-center justify-between">
           <Button variant="secondary" disabled={page <= 1} onPress={() => setPage((value) => value - 1)}>Previous</Button>
-          <Text className="text-sm text-slate-400">Page {meta.page} of {meta.totalPages}</Text>
+          <Text className="text-sm text-muted-foreground">Page {meta.page} of {meta.totalPages}</Text>
           <Button variant="secondary" disabled={page >= meta.totalPages} onPress={() => setPage((value) => value + 1)}>Next</Button>
         </View>
       ) : null}
@@ -231,13 +231,13 @@ export function SubscriptionsScreen() {
         onRequestClose={() => setEditingSchool(null)}
       >
         <KeyboardAvoidingView
-          className="flex-1 justify-center bg-black/70 px-4 py-8"
+          className="flex-1 justify-center bg-overlay px-4 py-8"
           behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
-          <Card className="border-slate-700">
-            <Text className="text-xl font-bold text-white">Edit subscription</Text>
-            <Text className="mt-1 text-sm text-slate-400">{editingSchool?.name}</Text>
-            <Text className="mb-1 mt-5 text-sm font-medium text-slate-300">Status</Text>
+          <Card className="border-border">
+            <Text className="text-xl font-bold text-foreground">Edit subscription</Text>
+            <Text className="mt-1 text-sm text-muted-foreground">{editingSchool?.name}</Text>
+            <Text className="mb-1 mt-5 text-sm font-medium text-muted-foreground">Status</Text>
             <FilterChips
               options={editorStatusOptions}
               value={editStatus}
@@ -251,9 +251,9 @@ export function SubscriptionsScreen() {
               keyboardType="numbers-and-punctuation"
               maxLength={10}
             />
-            <Text className="mb-4 text-xs text-slate-400">Leave expiry blank to keep the current date.</Text>
+            <Text className="mb-4 text-xs text-muted-foreground">Leave expiry blank to keep the current date.</Text>
             {updateSubscription.isError ? (
-              <Text className="mb-3 text-sm text-red-300">
+              <Text className="mb-3 text-sm text-destructive-soft-foreground">
                 {apiErrorMessage(updateSubscription.error, "Could not update the subscription.")}
               </Text>
             ) : null}

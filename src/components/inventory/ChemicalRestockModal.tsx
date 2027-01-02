@@ -77,12 +77,12 @@ export function ChemicalRestockModal({
         if (!mutation.isPending) onClose();
       }}
     >
-      <View className="flex-1 justify-end bg-black/70 p-3">
+      <View className="flex-1 justify-end bg-overlay p-3">
         <Card className="rounded-3xl p-5">
-          <Text className="mb-1 text-xl font-bold text-white">
+          <Text className="mb-1 text-xl font-bold text-foreground">
             Restock {chemical?.name ?? "chemical"}
           </Text>
-          <Text className="mb-4 text-sm text-slate-400">
+          <Text className="mb-4 text-sm text-muted-foreground">
             Current: {chemical ? `${Number(chemical.currentQuantity).toLocaleString()} ${chemical.unit}` : ""}
           </Text>
           <Controller
@@ -113,7 +113,7 @@ export function ChemicalRestockModal({
             )}
           />
           {mutation.isError ? (
-            <Text className="mb-3 text-sm text-red-300">{getApiErrorMessage(mutation.error)}</Text>
+            <Text className="mb-3 text-sm text-destructive-soft-foreground">{getApiErrorMessage(mutation.error)}</Text>
           ) : null}
           <View className="flex-row gap-3">
             <Button className="flex-1" variant="secondary" onPress={onClose} disabled={mutation.isPending}>

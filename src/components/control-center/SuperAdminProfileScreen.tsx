@@ -42,26 +42,26 @@ export function SuperAdminProfileScreen() {
     <ControlCenterPage title="Profile" subtitle="Administrator account">
       <Card className="mb-4">
         <View className="mb-4 flex-row items-center">
-          <View className="mr-3 h-16 w-16 items-center justify-center rounded-full bg-blue-700">
-            <Ionicons name="shield-checkmark-outline" size={29} color={colors.text} />
+          <View className="mr-3 h-16 w-16 items-center justify-center rounded-full bg-primary">
+            <Ionicons name="shield-checkmark-outline" size={29} color={colors.primaryForeground} />
           </View>
           <View className="flex-1">
-            <Text className="text-lg font-bold text-white">{user?.fullName ?? "Super Admin"}</Text>
-            <Text className="mt-1 text-sm text-slate-400">{user?.email ?? "Email unavailable"}</Text>
+            <Text className="text-lg font-bold text-foreground">{user?.fullName ?? "Super Admin"}</Text>
+            <Text className="mt-1 text-sm text-muted-foreground">{user?.email ?? "Email unavailable"}</Text>
           </View>
         </View>
-        <View className="mb-3 border-t border-slate-700 pt-3">
-          <Text className="text-xs uppercase tracking-wide text-slate-500">Account role</Text>
+        <View className="mb-3 border-t border-border pt-3">
+          <Text className="text-xs uppercase tracking-wide text-muted-foreground">Account role</Text>
           <View className="mt-2"><Badge label="Super administrator" tone="blue" /></View>
         </View>
-        <View className="border-t border-slate-700 pt-3">
-          <Text className="text-xs uppercase tracking-wide text-slate-500">Account ID</Text>
-          <Text selectable className="mt-1 text-sm text-slate-200">{user?.id ?? "Unavailable"}</Text>
+        <View className="border-t border-border pt-3">
+          <Text className="text-xs uppercase tracking-wide text-muted-foreground">Account ID</Text>
+          <Text selectable className="mt-1 text-sm text-foreground">{user?.id ?? "Unavailable"}</Text>
         </View>
       </Card>
       <Card className="mb-4">
-        <Text className="mb-2 text-lg font-bold text-white">Security</Text>
-        <Text className="text-sm leading-5 text-slate-300">
+        <Text className="mb-2 text-lg font-bold text-foreground">Security</Text>
+        <Text className="text-sm leading-5 text-muted-foreground">
           Your account is protected by administrator-only access. Sensitive account changes are managed by your organization.
         </Text>
       </Card>

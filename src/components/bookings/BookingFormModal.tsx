@@ -313,14 +313,14 @@ export function BookingFormModal({
       visible={visible}
       onRequestClose={close}
     >
-      <View className="flex-1 justify-end bg-black/70">
+      <View className="flex-1 justify-end bg-overlay">
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-          <View className="max-h-[94%] rounded-t-3xl border border-slate-700 bg-slate-900 p-5">
+          <View className="max-h-[94%] rounded-t-3xl border border-border bg-background p-5">
             <ScrollView keyboardShouldPersistTaps="handled">
               <View className="mb-4 flex-row items-center justify-between">
-                <Text className="flex-1 pr-3 text-xl font-bold text-white">
+                <Text className="flex-1 pr-3 text-xl font-bold text-foreground">
                   New booking
                 </Text>
                 <Pressable
@@ -328,12 +328,12 @@ export function BookingFormModal({
                   onPress={close}
                   disabled={createMutation.isPending}
                 >
-                  <Text className="px-2 py-1 text-blue-300">Close</Text>
+                  <Text className="px-2 py-1 text-link">Close</Text>
                 </Pressable>
               </View>
               {labsQuery.isError ? (
                 <Card>
-                  <Text className="text-sm text-red-300">
+                  <Text className="text-sm text-destructive-soft-foreground">
                     {apiErrorMessage(labsQuery.error, "Could not load labs.")}
                   </Text>
                 </Card>
@@ -418,7 +418,7 @@ export function BookingFormModal({
               />
 
               <Card className="mb-3">
-                <Text className="mb-3 text-base font-semibold text-white">
+                <Text className="mb-3 text-base font-semibold text-foreground">
                   Requested items
                 </Text>
                 <ChoiceField
@@ -449,7 +449,7 @@ export function BookingFormModal({
                   keyboardType="decimal-pad"
                 />
                 {itemError ? (
-                  <Text className="mb-3 text-sm text-red-300">{itemError}</Text>
+                  <Text className="mb-3 text-sm text-destructive-soft-foreground">{itemError}</Text>
                 ) : null}
                 <Button
                   variant="secondary"
@@ -461,9 +461,9 @@ export function BookingFormModal({
                 {items.map((item) => (
                   <View
                     key={`${item.itemType}:${item.itemId}`}
-                    className="mt-2 flex-row items-center justify-between rounded-lg bg-slate-800 px-3 py-2"
+                    className="mt-2 flex-row items-center justify-between rounded-lg bg-surface px-3 py-2"
                   >
-                    <Text className="flex-1 pr-3 text-sm text-slate-200">
+                    <Text className="flex-1 pr-3 text-sm text-foreground">
                       {item.name} · {item.quantity} {item.unit}
                     </Text>
                     <Pressable
@@ -473,21 +473,21 @@ export function BookingFormModal({
                         )
                       }
                     >
-                      <Text className="text-red-300">Remove</Text>
+                      <Text className="text-destructive-soft-foreground">Remove</Text>
                     </Pressable>
                   </View>
                 ))}
               </Card>
-              <Text className="mb-3 text-xs text-slate-500">
+              <Text className="mb-3 text-xs text-muted-foreground">
                 Chemicals expiring within 30 days, expired chemicals, and
                 unavailable equipment are excluded. Duplicate requested items
                 are merged; stock is checked again before submission.
               </Text>
               {error ? (
-                <Text className="mb-3 text-sm text-red-300">{error}</Text>
+                <Text className="mb-3 text-sm text-destructive-soft-foreground">{error}</Text>
               ) : null}
               {createMutation.isError ? (
-                <Text className="mb-3 text-sm text-red-300">
+                <Text className="mb-3 text-sm text-destructive-soft-foreground">
                   {apiErrorMessage(
                     createMutation.error,
                     "Could not submit booking.",

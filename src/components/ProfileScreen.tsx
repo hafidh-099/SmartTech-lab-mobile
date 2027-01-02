@@ -22,10 +22,15 @@ import { Badge } from "@/components/ui/Badge";
 import { queryClient } from "@/lib/query-client";
 import { useAuthStore } from "@/store/auth.store";
 import { colors } from "@/theme/colors";
+import { useThemeStore, type ThemePreference } from "@/theme/theme-store";
 import type { ProfileResponse, UserRole } from "@/types/auth";
 
 type Dialog = "edit" | "password" | "school" | null;
-type ThemeMode = "System" | "Dark" | "Light";
+const themeOptions: { value: ThemePreference; label: string }[] = [
+  { value: "system", label: "System" },
+  { value: "dark", label: "Dark" },
+  { value: "light", label: "Light" },
+];
 
 function initials(name: string | undefined) {
   return (
@@ -61,7 +66,7 @@ function AccountRow({
       accessibilityRole={onPress ? "button" : undefined}
       disabled={!onPress}
       onPress={onPress}
-      className="min-h-14 flex-row items-center border-b border-slate-700 px-1 py-3"
+      className="min-h-14 flex-row items-center border-b border-border px-1 py-3"
     >
       <Ionicons
         name={icon}
@@ -69,7 +74,7 @@ function AccountRow({
         color={danger ? colors.danger : colors.textMuted}
       />
       <Text
-        className={`ml-3 flex-1 text-[15px] font-medium ${danger ? "text-red-300" : "text-slate-100"}`}
+        className={`ml-3 flex-1 text-[15px] font-medium ${danger ? "text-destructive-soft-foreground" : "text-foreground"}`}
       >
         {title}
       </Text>
@@ -85,6 +90,8 @@ export function ProfileScreen() {
   const authUser = useAuthStore((state) => state.user);
   const updateUser = useAuthStore((state) => state.updateUser);
   const clearSession = useAuthStore((state) => state.clearSession);
+  const themePreference = useThemeStore((state) => state.preference);
+  const setThemePreference = useThemeStore((state) => state.setPreference);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -92,7 +99,6 @@ export function ProfileScreen() {
   const [newPassword, setNewPassword] = useState("");
   const [saving, setSaving] = useState(false);
   const [notifications, setNotifications] = useState(true);
-  const [themeMode, setThemeMode] = useState<ThemeMode>("Dark");
   const [themePicker, setThemePicker] = useState(false);
   const profile = useQuery({
     queryKey: ["profile", "me"],
@@ -109,6 +115,7 @@ export function ProfileScreen() {
   const displayPhone = user?.phone ?? authUser?.phone ?? "";
   const role: UserRole | undefined = user?.role ?? authUser?.role;
   const subscription = school?.subscription_status;
+  const themeMode = themeOptions.find((option) => option.value === themePreference)?.label ?? "Dark";
 
   useEffect(() => {
     setFullName(displayName);
@@ -209,44 +216,44 @@ export function ProfileScreen() {
 
   return (
     <Screen scroll>
-      <Text className="mb-5 text-2xl font-bold text-white">My Account</Text>
+      <Text className="mb-5 text-2xl font-bold text-foreground">My Account</Text>
       {profile.isError ? (
-        <Card className="mb-4 border-amber-900">
-          <Text className="text-sm text-amber-200">
+        <Card className="mb-4 border-warning">
+          <Text className="text-sm text-warning-soft-foreground">
             Could not load school details. Profile information saved on this device is shown where available.
           </Text>
           <Pressable onPress={() => void profile.refetch()} className="mt-2">
-            <Text className="font-semibold text-blue-300">Try again</Text>
+            <Text className="font-semibold text-link">Try again</Text>
           </Pressable>
         </Card>
       ) : null}
       <Card className="mb-5">
         <View className="mb-4 flex-row items-center">
-          <View className="mr-3 h-16 w-16 items-center justify-center rounded-full bg-blue-700">
-            <Text className="text-xl font-bold text-white">{initials(displayName)}</Text>
+          <View className="mr-3 h-16 w-16 items-center justify-center rounded-full bg-primary">
+            <Text className="text-xl font-bold text-primary-foreground">{initials(displayName)}</Text>
           </View>
           <View className="flex-1">
-            <Text className="text-lg font-bold text-white">{displayName}</Text>
-            <Text className="mt-1 text-sm text-slate-400">{displayEmail}</Text>
+            <Text className="text-lg font-bold text-foreground">{displayName}</Text>
+            <Text className="mt-1 text-sm text-muted-foreground">{displayEmail}</Text>
             {displayPhone ? (
-              <Text className="mt-1 text-sm text-slate-400">{displayPhone}</Text>
+              <Text className="mt-1 text-sm text-muted-foreground">{displayPhone}</Text>
             ) : null}
           </View>
           <Pressable
             accessibilityLabel="Edit personal information"
             onPress={openEdit}
-            className="h-10 w-10 items-center justify-center rounded-full bg-slate-700"
+            className="h-10 w-10 items-center justify-center rounded-full bg-surface-2"
           >
             <Ionicons name="pencil-outline" size={19} color={colors.text} />
           </Pressable>
         </View>
-        <View className="border-t border-slate-700 pt-3">
+        <View className="border-t border-border pt-3">
           <View className="mb-3 flex-row items-center">
             <View className="flex-1">
-              <Text className="text-xs uppercase tracking-wide text-slate-500">
+              <Text className="text-xs uppercase tracking-wide text-muted-foreground">
                 School
               </Text>
-              <Text className="mt-1 font-medium text-slate-100">
+              <Text className="mt-1 font-medium text-foreground">
                 {school?.name ?? "School details unavailable"}
               </Text>
             </View>
@@ -254,17 +261,17 @@ export function ProfileScreen() {
           {school?.school_code ? (
             <View className="mb-3 flex-row items-center">
               <View className="flex-1">
-                <Text className="text-xs uppercase tracking-wide text-slate-500">
+                <Text className="text-xs uppercase tracking-wide text-muted-foreground">
                   School code
                 </Text>
-                <Text className="mt-1 font-medium text-slate-100">
+                <Text className="mt-1 font-medium text-foreground">
                   {school.school_code}
                 </Text>
               </View>
               <Pressable
                 accessibilityLabel="Copy school code"
                 onPress={() => void copySchoolCode()}
-                className="h-9 w-9 items-center justify-center rounded-lg bg-slate-700"
+                className="h-9 w-9 items-center justify-center rounded-lg bg-surface-2"
               >
                 <Ionicons name="copy-outline" size={18} color={colors.text} />
               </Pressable>
@@ -281,7 +288,7 @@ export function ProfileScreen() {
         </View>
       </Card>
 
-      <Text className="mb-2 ml-1 text-lg font-bold text-white">My Account</Text>
+      <Text className="mb-2 ml-1 text-lg font-bold text-foreground">My Account</Text>
       <Card className="mb-5 py-1">
         <AccountRow
           icon="person-circle-outline"
@@ -317,16 +324,20 @@ export function ProfileScreen() {
         />
         {themePicker ? (
           <View className="mb-2 flex-row gap-2 pl-9">
-            {(["System", "Dark", "Light"] as const).map((theme) => (
+            {themeOptions.map((theme) => (
               <Pressable
-                key={theme}
+                key={theme.value}
+                accessibilityRole="button"
+                accessibilityState={{ selected: themePreference === theme.value }}
                 onPress={() => {
-                  setThemeMode(theme);
+                  void setThemePreference(theme.value).catch((error: unknown) => {
+                    Alert.alert("Could not save theme", accountError(error));
+                  });
                   setThemePicker(false);
                 }}
-                className={`rounded-full px-3 py-2 ${themeMode === theme ? "bg-blue-700" : "bg-slate-700"}`}
+                className={`rounded-full px-3 py-2 ${themePreference === theme.value ? "bg-primary" : "bg-surface-2"}`}
               >
-                <Text className="text-sm text-white">{theme}</Text>
+                <Text className={`text-sm ${themePreference === theme.value ? "text-primary-foreground" : "text-foreground"}`}>{theme.label}</Text>
               </Pressable>
             ))}
           </View>
@@ -346,12 +357,12 @@ export function ProfileScreen() {
         onRequestClose={() => setDialog(null)}
       >
         <KeyboardAvoidingView
-          className="flex-1 justify-end bg-black/60"
+          className="flex-1 justify-end bg-overlay"
           behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-          <View className="max-h-[88%] rounded-t-3xl border-t border-slate-700 bg-slate-900 p-5 pb-8">
+          <View className="max-h-[88%] rounded-t-3xl border-t border-border bg-background p-5 pb-8">
             <View className="mb-4 flex-row items-center justify-between">
-              <Text className="text-xl font-bold text-white">
+              <Text className="text-xl font-bold text-foreground">
                 {dialog === "edit"
                   ? "Personal information"
                   : dialog === "password"
@@ -361,7 +372,7 @@ export function ProfileScreen() {
               <Pressable
                 accessibilityLabel="Close dialog"
                 onPress={() => setDialog(null)}
-                className="h-9 w-9 items-center justify-center rounded-full bg-slate-800"
+                className="h-9 w-9 items-center justify-center rounded-full bg-surface"
               >
                 <Ionicons name="close" size={22} color={colors.text} />
               </Pressable>
@@ -423,12 +434,12 @@ export function ProfileScreen() {
                 ].map(([label, value]) => (
                   <View
                     key={label}
-                    className="border-b border-slate-700 py-3"
+                    className="border-b border-border py-3"
                   >
-                    <Text className="text-xs uppercase text-slate-500">
+                    <Text className="text-xs uppercase text-muted-foreground">
                       {label}
                     </Text>
-                    <Text className="mt-1 text-base text-slate-100">
+                    <Text className="mt-1 text-base text-foreground">
                       {value || "Not available"}
                     </Text>
                   </View>

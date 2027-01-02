@@ -118,7 +118,7 @@ export function InvitationsScreen() {
     return (
       <Screen>
         <Card>
-          <Text className="font-semibold text-white">
+          <Text className="font-semibold text-foreground">
             Invitations are for Deans.
           </Text>
         </Card>
@@ -201,8 +201,8 @@ export function InvitationsScreen() {
     >
       <View className="mb-4 flex-row items-center justify-between">
         <View className="flex-1 pr-3">
-          <Text className="text-2xl font-bold text-white">Invitations</Text>
-          <Text className="mt-1 text-sm text-slate-400">
+          <Text className="text-2xl font-bold text-foreground">Invitations</Text>
+          <Text className="mt-1 text-sm text-muted-foreground">
             Share a code to invite school staff.
           </Text>
         </View>
@@ -212,18 +212,18 @@ export function InvitationsScreen() {
       </View>
 
       {createdInvitation ? (
-        <Card className="mb-4 border border-green-800">
-          <Text className="text-sm font-medium text-green-300">
+        <Card className="mb-4 border border-success">
+          <Text className="text-sm font-medium text-success-soft-foreground">
             Invitation created
           </Text>
           <Text
             selectable
-            className="my-3 font-mono text-2xl font-bold tracking-widest text-white"
+            className="my-3 font-mono text-2xl font-bold tracking-widest text-foreground"
           >
             {createdInvitation.code}
           </Text>
           <View className="flex-row items-center justify-between">
-            <Text className="flex-1 text-sm capitalize text-slate-300">
+            <Text className="flex-1 text-sm capitalize text-muted-foreground">
               {createdInvitation.role} · expires{" "}
               {formatTimestamp(createdInvitation.expiresAt)}
             </Text>
@@ -239,7 +239,7 @@ export function InvitationsScreen() {
             onPress={() => setCreatedInvitation(null)}
             className="mt-3 self-start"
           >
-            <Text className="text-xs text-slate-500">Dismiss</Text>
+            <Text className="text-xs text-muted-foreground">Dismiss</Text>
           </Pressable>
         </Card>
       ) : null}
@@ -254,7 +254,7 @@ export function InvitationsScreen() {
         placeholder="Invitation code"
         autoCapitalize="characters"
       />
-      <Text className="mb-1 text-sm font-medium text-slate-300">Role</Text>
+      <Text className="mb-1 text-sm font-medium text-muted-foreground">Role</Text>
       <FilterChips
         accessibilityLabel="Invitation role filters"
         options={roleOptions}
@@ -264,7 +264,7 @@ export function InvitationsScreen() {
           setPage(1);
         }}
       />
-      <Text className="mb-1 text-sm font-medium text-slate-300">Status</Text>
+      <Text className="mb-1 text-sm font-medium text-muted-foreground">Status</Text>
       <FilterChips
         accessibilityLabel="Invitation status filters"
         options={statusOptions}
@@ -279,10 +279,10 @@ export function InvitationsScreen() {
         <ActivityIndicator className="mt-8" color={colors.primaryLight} />
       ) : query.isError && !query.data ? (
         <Card>
-          <Text className="font-semibold text-red-300">
+          <Text className="font-semibold text-destructive-soft-foreground">
             Could not load invitations
           </Text>
-          <Text className="mt-2 text-sm text-slate-300">
+          <Text className="mt-2 text-sm text-muted-foreground">
             {apiErrorMessage(query.error, "Please try again.")}
           </Text>
           <Button
@@ -295,8 +295,8 @@ export function InvitationsScreen() {
         </Card>
       ) : invitations.length === 0 ? (
         <Card>
-          <Text className="font-semibold text-white">No invitations yet</Text>
-          <Text className="mt-1 text-sm text-slate-400">
+          <Text className="font-semibold text-foreground">No invitations yet</Text>
+          <Text className="mt-1 text-sm text-muted-foreground">
             {debouncedSearch
               ? "No invitation codes match your search."
               : "Create a code for a teacher or technician."}
@@ -326,7 +326,7 @@ export function InvitationsScreen() {
           >
             Previous
           </Button>
-          <Text className="text-sm text-slate-400">
+          <Text className="text-sm text-muted-foreground">
             Page {query.data.meta.page} of {query.data.meta.totalPages}
           </Text>
           <Button
@@ -400,7 +400,7 @@ function InvitationCard({
       </View>
       <Text
         selectable
-        className="mb-3 font-mono text-2xl font-bold tracking-widest text-white"
+        className="mb-3 font-mono text-2xl font-bold tracking-widest text-foreground"
       >
         {invitation.code}
       </Text>
@@ -438,8 +438,8 @@ function InvitationCard({
 function InfoLine({ label, value }: { label: string; value: string }) {
   return (
     <View className="mb-2 flex-row justify-between gap-3">
-      <Text className="text-sm text-slate-400">{label}</Text>
-      <Text className="flex-1 text-right text-sm text-slate-200">{value}</Text>
+      <Text className="text-sm text-muted-foreground">{label}</Text>
+      <Text className="flex-1 text-right text-sm text-foreground">{value}</Text>
     </View>
   );
 }
@@ -500,11 +500,11 @@ function CreateInvitationModal({
       visible={visible}
       onRequestClose={close}
     >
-      <View className="flex-1 justify-end bg-black/70">
-        <View className="max-h-[90%] rounded-t-3xl border border-slate-700 bg-slate-900 p-5">
+      <View className="flex-1 justify-end bg-overlay">
+        <View className="max-h-[90%] rounded-t-3xl border border-border bg-background p-5">
           <ScrollView keyboardShouldPersistTaps="handled">
             <View className="mb-4 flex-row items-center justify-between">
-              <Text className="text-xl font-bold text-white">
+              <Text className="text-xl font-bold text-foreground">
                 New invitation
               </Text>
               <Pressable
@@ -512,10 +512,10 @@ function CreateInvitationModal({
                 onPress={close}
                 disabled={pending}
               >
-                <Text className="px-2 py-1 text-blue-300">Close</Text>
+                <Text className="px-2 py-1 text-link">Close</Text>
               </Pressable>
             </View>
-            <Text className="mb-1 text-sm font-medium text-slate-300">
+            <Text className="mb-1 text-sm font-medium text-muted-foreground">
               Role
             </Text>
             <FilterChips
@@ -527,7 +527,7 @@ function CreateInvitationModal({
               selected={role}
               onChange={setRole}
             />
-            <Text className="mb-1 text-sm font-medium text-slate-300">
+            <Text className="mb-1 text-sm font-medium text-muted-foreground">
               Expires in
             </Text>
             <FilterChips
@@ -547,17 +547,17 @@ function CreateInvitationModal({
               keyboardType="number-pad"
               maxLength={2}
             />
-            <Text className="mb-4 text-xs text-slate-500">
+            <Text className="mb-4 text-xs text-muted-foreground">
               The invitation endpoint accepts a duration in days; custom dates
               and notes are not supported.
             </Text>
             {validationError ? (
-              <Text className="mb-3 text-sm text-red-300">
+              <Text className="mb-3 text-sm text-destructive-soft-foreground">
                 {validationError}
               </Text>
             ) : null}
             {error ? (
-              <Text className="mb-3 text-sm text-red-300">{error}</Text>
+              <Text className="mb-3 text-sm text-destructive-soft-foreground">{error}</Text>
             ) : null}
             <Button onPress={submit} loading={pending}>
               Create invitation

@@ -81,7 +81,7 @@ export function CreateSchoolScreen() {
   return (
     <ControlCenterPage title="Create school" subtitle="Add an organization to SmartTech Lab" onBack={() => router.back()} keyboard>
       <Card className="mb-4">
-        <Text className="mb-3 text-lg font-bold text-white">School details</Text>
+        <Text className="mb-3 text-lg font-bold text-foreground">School details</Text>
         <Input label="School name *" value={name} onChangeText={setName} autoCapitalize="words" maxLength={160} />
         <Input label="Email *" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" maxLength={160} />
         <Input label="Phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={30} />
@@ -89,8 +89,8 @@ export function CreateSchoolScreen() {
         <Input label="District" value={district} onChangeText={setDistrict} maxLength={120} />
       </Card>
       <Card className="mb-4">
-        <Text className="mb-2 text-lg font-bold text-white">Subscription</Text>
-        <Text className="mb-1 text-sm font-medium text-slate-300">Initial status</Text>
+        <Text className="mb-2 text-lg font-bold text-foreground">Subscription</Text>
+        <Text className="mb-1 text-sm font-medium text-muted-foreground">Initial status</Text>
         <FilterChips options={subscriptionOptions} value={status} onChange={setStatus} />
         <Input
           label="License expiry (YYYY-MM-DD)"
@@ -104,8 +104,8 @@ export function CreateSchoolScreen() {
       <Card className="mb-4">
         <View className="mb-2 flex-row items-center justify-between">
           <View className="flex-1 pr-3">
-            <Text className="font-semibold text-white">Add a dean now</Text>
-            <Text className="mt-1 text-xs text-slate-400">Optional. The dean starts pending, so the school stays locked until you activate the dean. Setup instructions are sent by email.</Text>
+            <Text className="font-semibold text-foreground">Add a dean now</Text>
+            <Text className="mt-1 text-xs text-muted-foreground">Optional. The dean starts pending, so the school stays locked until you activate the dean. Setup instructions are sent by email.</Text>
           </View>
           <Switch
             value={addDean}
@@ -123,7 +123,7 @@ export function CreateSchoolScreen() {
         ) : null}
       </Card>
       {createSchool.isError ? (
-        <Text className="mb-3 text-sm text-red-300">{apiErrorMessage(createSchool.error, "Could not create this school.")}</Text>
+        <Text className="mb-3 text-sm text-destructive-soft-foreground">{apiErrorMessage(createSchool.error, "Could not create this school.")}</Text>
       ) : null}
       <Button loading={createSchool.isPending} onPress={submit}>Create school</Button>
     </ControlCenterPage>

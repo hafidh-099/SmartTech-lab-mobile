@@ -135,20 +135,20 @@ export function LabMathCalculator() {
     <View>
       <Card className="mb-4">
         {previous ? (
-          <Text className="mb-1 text-right text-sm text-slate-500">
+          <Text className="mb-1 text-right text-sm text-muted-foreground">
             {previous} =
           </Text>
         ) : null}
-        <Text className="mb-3 min-h-10 text-right text-2xl font-semibold text-white">
+        <Text className="mb-3 min-h-10 text-right text-2xl font-semibold text-foreground">
           {expression || "0"}
         </Text>
         {result !== null ? (
-          <Text className="mb-2 text-right text-xl font-bold text-blue-300">
+          <Text className="mb-2 text-right text-xl font-bold text-link">
             = {pretty(result)}
           </Text>
         ) : null}
         {error ? (
-          <Text className="mb-3 text-right text-sm text-red-400">{error}</Text>
+          <Text className="mb-3 text-right text-sm text-destructive-soft-foreground">{error}</Text>
         ) : null}
         <View className="gap-2">
           {buttons.map((row, rowIndex) => (
@@ -158,9 +158,9 @@ export function LabMathCalculator() {
                   accessibilityRole="button"
                   key={key}
                   onPress={() => press(key)}
-                  className={`min-h-12 flex-1 items-center justify-center rounded-xl ${key === "=" ? "bg-blue-600" : key === "C" ? "bg-red-900" : "bg-slate-700"}`}
+                  className={`min-h-12 flex-1 items-center justify-center rounded-xl ${key === "=" ? "bg-primary" : key === "C" ? "bg-destructive-soft" : "bg-surface-2"}`}
                 >
-                  <Text className="text-lg font-semibold text-white">{key}</Text>
+                  <Text className={`text-lg font-semibold ${key === "=" ? "text-primary-foreground" : "text-foreground"}`}>{key}</Text>
                 </Pressable>
               ))}
             </View>
@@ -169,7 +169,7 @@ export function LabMathCalculator() {
       </Card>
 
       <Card className="mb-4">
-        <Text className="mb-3 text-base font-semibold text-white">
+        <Text className="mb-3 text-base font-semibold text-foreground">
           Laboratory constants
         </Text>
         <View className="flex-row flex-wrap gap-2">
@@ -180,9 +180,9 @@ export function LabMathCalculator() {
           ].map(([label, constant]) => (
             <View
               key={label}
-              className="rounded-full border border-slate-600 bg-slate-900 px-3 py-2"
+              className="rounded-full border border-border bg-background px-3 py-2"
             >
-              <Text className="text-xs font-medium text-slate-200">
+              <Text className="text-xs font-medium text-foreground">
                 {label}: {constant}
               </Text>
             </View>
@@ -191,15 +191,15 @@ export function LabMathCalculator() {
       </Card>
 
       <View className="mb-3 mt-2 flex-row items-center justify-between">
-        <Text className="text-lg font-bold text-white">Recent calculations</Text>
+        <Text className="text-lg font-bold text-foreground">Recent calculations</Text>
         {history.length ? (
           <Pressable onPress={() => void clearHistory()}>
-            <Text className="font-semibold text-red-300">Clear</Text>
+            <Text className="font-semibold text-destructive-soft-foreground">Clear</Text>
           </Pressable>
         ) : null}
       </View>
       {historyError ? (
-        <Text className="mb-3 text-sm text-amber-300">{historyError}</Text>
+        <Text className="mb-3 text-sm text-warning-soft-foreground">{historyError}</Text>
       ) : null}
       {history.map((item, index) => (
         <Pressable
@@ -212,10 +212,10 @@ export function LabMathCalculator() {
           }}
         >
           <Card className="mb-2">
-            <Text className="font-mono text-slate-200">
+            <Text className="font-mono text-foreground">
               {item.expression} = {pretty(item.result)}
             </Text>
-            <Text className="mt-1 text-xs text-slate-500">
+            <Text className="mt-1 text-xs text-muted-foreground">
               {new Date(item.createdAt).toLocaleString()}
             </Text>
           </Card>

@@ -55,11 +55,11 @@ export function ChemicalDetailScreen() {
     <Screen scroll>
       <InventoryPageHeader title={chemical.name} />
       <Card className="mb-4">
-        <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-blue-300">
+        <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-link">
           Stock overview
         </Text>
         {chemical.formula ? (
-          <Text className="mb-4 font-mono text-lg text-slate-300">{chemical.formula}</Text>
+          <Text className="mb-4 font-mono text-lg text-muted-foreground">{chemical.formula}</Text>
         ) : null}
         <View className="mb-4 flex-row flex-wrap gap-2">
           <StatusBadge status={chemical.status} />
@@ -70,18 +70,18 @@ export function ChemicalDetailScreen() {
           <QuantityDisplay value={chemical.currentQuantity} unit={chemical.unit} label="Current quantity" />
           <QuantityDisplay value={chemical.minThreshold} unit={chemical.unit} label="Minimum threshold" />
           <View>
-            <Text className="mb-1 text-xs text-slate-400">Expiry date</Text>
-            <Text className="font-medium text-white">{formatDate(chemical.expiryDate)}</Text>
+            <Text className="mb-1 text-xs text-muted-foreground">Expiry date</Text>
+            <Text className="font-medium text-foreground">{formatDate(chemical.expiryDate)}</Text>
           </View>
           <View>
-            <Text className="mb-1 text-xs text-slate-400">Created / updated</Text>
-            <Text className="text-sm text-slate-300">
+            <Text className="mb-1 text-xs text-muted-foreground">Created / updated</Text>
+            <Text className="text-sm text-muted-foreground">
               {formatTimestamp(chemical.createdAt)} · {formatTimestamp(chemical.updatedAt)}
             </Text>
           </View>
         </View>
         {isTechnician && chemical.isActive ? (
-          <View className="mt-5 gap-2 border-t border-slate-700 pt-4">
+          <View className="mt-5 gap-2 border-t border-border pt-4">
             <Button
               variant="secondary"
               onPress={() => router.push(`/(app)/inventory/chemicals/${chemical.id}/edit` as never)}
@@ -97,24 +97,24 @@ export function ChemicalDetailScreen() {
       </Card>
 
       <Card className="mb-4">
-        <Text className="mb-3 text-lg font-bold text-white">Inventory history</Text>
+        <Text className="mb-3 text-lg font-bold text-foreground">Inventory history</Text>
         {(chemical.inventoryLogs ?? []).length === 0 ? (
-          <Text className="text-sm text-slate-400">No stock activity recorded.</Text>
+          <Text className="text-sm text-muted-foreground">No stock activity recorded.</Text>
         ) : (
           chemical.inventoryLogs?.map((log) => (
-            <View key={log.id} className="border-t border-slate-700 py-3">
+            <View key={log.id} className="border-t border-border py-3">
               <View className="flex-row items-start justify-between gap-3">
                 <View className="flex-1">
-                  <Text className="font-medium capitalize text-white">
+                  <Text className="font-medium capitalize text-foreground">
                     {log.action.replaceAll("_", " ").toLowerCase()}
                   </Text>
-                  {log.reason ? <Text className="mt-1 text-xs text-slate-400">{log.reason}</Text> : null}
+                  {log.reason ? <Text className="mt-1 text-xs text-muted-foreground">{log.reason}</Text> : null}
                 </View>
-                <Text className="font-semibold text-blue-300">
+                <Text className="font-semibold text-link">
                   {Number(log.quantity).toLocaleString()} {chemical.unit}
                 </Text>
               </View>
-              <Text className="mt-1 text-xs text-slate-500">
+              <Text className="mt-1 text-xs text-muted-foreground">
                 {formatTimestamp(log.createdAt)}{log.user?.fullName ? ` · ${log.user.fullName}` : ""}
               </Text>
             </View>

@@ -112,7 +112,7 @@ export function ChemicalFormScreen({ id }: { id?: string }) {
       <Screen scroll>
         <InventoryPageHeader title="Edit chemical" />
         <Card>
-          <Text className="mb-3 text-red-300">{getApiErrorMessage(query.error)}</Text>
+          <Text className="mb-3 text-destructive-soft-foreground">{getApiErrorMessage(query.error)}</Text>
           <Button variant="secondary" onPress={() => void query.refetch()}>Retry</Button>
         </Card>
       </Screen>
@@ -170,11 +170,11 @@ export function ChemicalFormScreen({ id }: { id?: string }) {
     <Screen scroll keyboard>
       <InventoryPageHeader title={id ? "Edit chemical" : "Add chemical"} />
       {!id ? (
-        <Text className="mb-4 text-sm text-slate-400">
+        <Text className="mb-4 text-sm text-muted-foreground">
           Add a chemical and record its initial stock.
         </Text>
       ) : query.data ? (
-        <Text className="mb-4 text-sm text-slate-400">
+        <Text className="mb-4 text-sm text-muted-foreground">
           Current stock: {Number(query.data.currentQuantity).toLocaleString()} {query.data.unit}.
           Use Restock to change stock quantity.
         </Text>
@@ -262,7 +262,7 @@ export function ChemicalFormScreen({ id }: { id?: string }) {
         )}
       />
       {mutation.isError ? (
-        <Text className="mb-3 text-sm text-red-300">{getApiErrorMessage(mutation.error)}</Text>
+        <Text className="mb-3 text-sm text-destructive-soft-foreground">{getApiErrorMessage(mutation.error)}</Text>
       ) : null}
       <Button onPress={handleSubmit(onSubmit)} loading={mutation.isPending}>
         {id ? "Save changes" : "Add chemical"}

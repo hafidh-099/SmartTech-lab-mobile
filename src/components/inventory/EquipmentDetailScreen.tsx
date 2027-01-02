@@ -50,7 +50,7 @@ export function EquipmentDetailScreen() {
     <Screen scroll>
       <InventoryPageHeader title={equipment.name} />
       <Card className="mb-4">
-        <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-blue-300">
+        <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-link">
           Equipment overview
         </Text>
         <View className="mb-4 flex-row flex-wrap gap-2">
@@ -70,7 +70,7 @@ export function EquipmentDetailScreen() {
           />
         </View>
         {isTechnician ? (
-          <View className="mt-5 gap-2 border-t border-slate-700 pt-4">
+          <View className="mt-5 gap-2 border-t border-border pt-4">
             <Button
               variant="secondary"
               onPress={() => router.push(`/(app)/inventory/equipment/${equipment.id}/edit` as never)}
@@ -90,17 +90,17 @@ export function EquipmentDetailScreen() {
       </Card>
 
       <Card className="mb-4">
-        <Text className="mb-3 text-lg font-bold text-white">Recent service history</Text>
+        <Text className="mb-3 text-lg font-bold text-foreground">Recent service history</Text>
         {(equipment.serviceLogs ?? []).length === 0 ? (
-          <Text className="text-sm text-slate-400">No service activity recorded.</Text>
+          <Text className="text-sm text-muted-foreground">No service activity recorded.</Text>
         ) : (
           equipment.serviceLogs?.map((log) => (
-            <View key={log.id} className="border-t border-slate-700 py-3">
-              <Text className="font-medium text-white">Service recorded</Text>
+            <View key={log.id} className="border-t border-border py-3">
+              <Text className="font-medium text-foreground">Service recorded</Text>
               {log.reason && log.reason !== "service" ? (
-                <Text className="mt-1 text-sm text-slate-300">{log.reason}</Text>
+                <Text className="mt-1 text-sm text-muted-foreground">{log.reason}</Text>
               ) : null}
-              <Text className="mt-1 text-xs text-slate-500">
+              <Text className="mt-1 text-xs text-muted-foreground">
                 {formatTimestampInEAT(log.createdAt)}{log.user?.fullName ? ` · ${log.user.fullName}` : ""}
               </Text>
             </View>
@@ -125,8 +125,8 @@ export function EquipmentDetailScreen() {
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <View>
-      <Text className="mb-1 text-xs text-slate-400">{label}</Text>
-      <Text className="font-medium text-white">{value}</Text>
+      <Text className="mb-1 text-xs text-muted-foreground">{label}</Text>
+      <Text className="font-medium text-foreground">{value}</Text>
     </View>
   );
 }

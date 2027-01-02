@@ -28,8 +28,8 @@ export function InventoryChooser() {
 
   return (
     <Screen scroll>
-      <Text className="mb-1 text-2xl font-bold text-white">Inventory</Text>
-      <Text className="mb-5 text-slate-400">
+      <Text className="mb-1 text-2xl font-bold text-foreground">Inventory</Text>
+      <Text className="mb-5 text-muted-foreground">
         Choose a lab inventory category.
       </Text>
       {destinations.map((destination) => (
@@ -41,7 +41,7 @@ export function InventoryChooser() {
           }
         >
           <Card className="mb-4 flex-row items-center py-5">
-            <View className="mr-4 h-14 w-14 items-center justify-center rounded-2xl bg-slate-700">
+            <View className="mr-4 h-14 w-14 items-center justify-center rounded-2xl bg-surface-2">
               <Ionicons
                 name={destination.icon}
                 size={28}
@@ -49,14 +49,14 @@ export function InventoryChooser() {
               />
             </View>
             <View className="flex-1">
-              <Text className="text-lg font-semibold text-white">
+              <Text className="text-lg font-semibold text-foreground">
                 {destination.label}
               </Text>
-              <Text className="mt-1 text-sm text-slate-400">
+              <Text className="mt-1 text-sm text-muted-foreground">
                 {destination.subtitle}
               </Text>
               {roleName !== "technician" ? (
-                <Text className="mt-1 text-xs text-blue-300">Read-only</Text>
+                <Text className="mt-1 text-xs text-link">Read-only</Text>
               ) : null}
             </View>
             <Ionicons

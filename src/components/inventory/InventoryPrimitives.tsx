@@ -48,9 +48,9 @@ export function QuantityDisplay({
   return (
     <View>
       {label ? (
-        <Text className="mb-1 text-xs text-slate-400">{label}</Text>
+        <Text className="mb-1 text-xs text-muted-foreground">{label}</Text>
       ) : null}
-      <Text className="font-semibold text-blue-300">
+      <Text className="font-semibold text-link">
         {Number(value).toLocaleString()} {unit}
       </Text>
     </View>

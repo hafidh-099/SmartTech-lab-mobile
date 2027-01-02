@@ -8,17 +8,13 @@ export function Badge({
   tone?: "blue" | "green" | "amber" | "red" | "gray";
 }) {
   const toneClass = {
-    blue: "bg-blue-950 text-blue-300",
-    green: "bg-green-950 text-green-300",
-    amber: "bg-amber-950 text-amber-300",
-    red: "bg-red-950 text-red-300",
-    gray: "bg-slate-700 text-slate-300",
+    blue: "bg-primary-soft text-primary-soft-foreground",
+    green: "bg-success-soft text-success-soft-foreground",
+    amber: "bg-warning-soft text-warning-soft-foreground",
+    red: "bg-destructive-soft text-destructive-soft-foreground",
+    gray: "bg-surface-2 text-muted-foreground",
   }[tone];
-  return (
-    <View className={`self-start rounded-full px-3 py-1 ${toneClass.split(" ")[0]}`}>
-      <Text className={`text-xs font-semibold ${toneClass.split(" ")[1]}`}>
-        {label}
-      </Text>
-    </View>
-  );
+  return <View className={`self-start rounded-full px-3 py-1 ${toneClass}`}>
+    <Text className="text-xs font-semibold">{label}</Text>
+  </View>;
 }

@@ -11,10 +11,10 @@ export function PlaceholderScreen({
 }) {
   return (
     <Screen scroll>
-      <Text className="mb-5 text-2xl font-bold text-slate-50">{title}</Text>
+      <Text className="mb-5 text-2xl font-bold text-foreground">{title}</Text>
       <Card>
-        <Text className="mb-2 text-lg font-semibold text-slate-100">{title}</Text>
-        <Text className="text-slate-400">{description}</Text>
+        <Text className="mb-2 text-lg font-semibold text-foreground">{title}</Text>
+        <Text className="text-muted-foreground">{description}</Text>
       </Card>
     </Screen>
   );

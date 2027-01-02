@@ -43,7 +43,7 @@ export function Screen({
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-900">
+    <SafeAreaView className="flex-1 bg-background">
       {keyboard ? (
         <KeyboardAvoidingView
           className="flex-1"

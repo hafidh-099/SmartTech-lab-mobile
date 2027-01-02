@@ -117,21 +117,21 @@ export function RoleDrawer({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View className="flex-1 flex-row bg-black/60">
-        <View className="h-full w-[82%] max-w-[360px] bg-slate-900">
-          <View className="bg-slate-800 px-5 pb-6 pt-16">
-            <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-blue-600">
-              <Text className="text-xl font-bold text-white">
+      <View className="flex-1 flex-row bg-overlay">
+        <View className="h-full w-[82%] max-w-[360px] bg-background">
+          <View className="bg-surface px-5 pb-6 pt-16">
+            <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-primary">
+              <Text className="text-xl font-bold text-primary-foreground">
                 {initials(user?.fullName)}
               </Text>
             </View>
-            <Text className="text-lg font-bold text-white">
+            <Text className="text-lg font-bold text-foreground">
               {user?.fullName ?? "SmartTech Lab"}
             </Text>
-            <Text className="mt-1 capitalize text-blue-300">
+            <Text className="mt-1 capitalize text-link">
               {user?.role?.replace("_", " ")}
             </Text>
-            <Text className="mt-1 text-sm text-slate-400">
+            <Text className="mt-1 text-sm text-muted-foreground">
               {schoolName || "School"}
             </Text>
           </View>
@@ -144,7 +144,7 @@ export function RoleDrawer({
                   disabled={logoutBusy && isLogout}
                   key={`${item.page}-${item.label}`}
                   onPress={() => navigate(item)}
-                  className={`mb-1 min-h-12 flex-row items-center rounded-xl px-3 ${isLogout ? "mt-3 border-t border-slate-700" : ""}`}
+                  className={`mb-1 min-h-12 flex-row items-center rounded-xl px-3 ${isLogout ? "mt-3 border-t border-border" : ""}`}
                 >
                   <Ionicons
                     name={item.icon}
@@ -152,7 +152,7 @@ export function RoleDrawer({
                     color={isLogout ? colors.danger : colors.textMuted}
                   />
                   <Text
-                    className={`ml-4 text-base font-medium ${isLogout ? "text-red-300" : "text-slate-100"}`}
+                    className={`ml-4 text-base font-medium ${isLogout ? "text-destructive-soft-foreground" : "text-foreground"}`}
                   >
                     {isLogout && logoutBusy ? "Logging out…" : item.label}
                   </Text>

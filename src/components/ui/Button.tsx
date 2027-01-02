@@ -19,10 +19,16 @@ export function Button({
   className = "",
 }: ButtonProps) {
   const variantClass = {
-    primary: "bg-blue-600",
-    secondary: "bg-slate-700",
-    danger: "bg-red-700",
-    ghost: "bg-transparent border border-slate-600",
+    primary: "bg-primary",
+    secondary: "border border-border bg-surface-2",
+    danger: "bg-destructive",
+    ghost: "border border-border bg-transparent",
+  }[variant];
+  const textClass = {
+    primary: "text-primary-foreground",
+    secondary: "text-foreground",
+    danger: "text-destructive-foreground",
+    ghost: "text-foreground",
   }[variant];
 
   return (
@@ -35,7 +41,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={colors.text} />
       ) : (
-        <Text className="text-center font-semibold text-white">{children}</Text>
+        <Text className={`text-center font-semibold ${textClass}`}>{children}</Text>
       )}
     </Pressable>
   );

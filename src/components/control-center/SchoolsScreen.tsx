@@ -28,27 +28,27 @@ function SchoolCard({ school }: { school: School }) {
     >
       <Card className="mb-3">
         <View className="flex-row items-start">
-          <View className="mr-3 h-11 w-11 items-center justify-center rounded-xl bg-slate-700">
+          <View className="mr-3 h-11 w-11 items-center justify-center rounded-xl bg-surface-2">
             <Ionicons name="business-outline" size={22} color={colors.primaryLight} />
           </View>
           <View className="flex-1">
-            <Text className="text-base font-semibold text-white">{school.name}</Text>
-            <Text className="mt-1 text-xs text-slate-400">{school.schoolCode} · {school.region || "Region not set"}</Text>
+            <Text className="text-base font-semibold text-foreground">{school.name}</Text>
+            <Text className="mt-1 text-xs text-muted-foreground">{school.schoolCode} · {school.region || "Region not set"}</Text>
             <View className="mt-3 flex-row flex-wrap gap-2">
               <StatusBadge status={school.isActive ? school.subscriptionStatus : "inactive"} />
               {school.dean ? (
-                <View className="rounded-full bg-slate-700 px-3 py-1">
-                  <Text className="text-xs text-slate-300">{school.dean.fullName}</Text>
+                <View className="rounded-full bg-surface-2 px-3 py-1">
+                  <Text className="text-xs text-muted-foreground">{school.dean.fullName}</Text>
                 </View>
               ) : null}
             </View>
           </View>
           <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
         </View>
-        <View className="mt-4 flex-row justify-between border-t border-slate-700 pt-3">
-          <Text className="text-xs text-slate-400">{school.counts?.users ?? 0} users</Text>
-          <Text className="text-xs text-slate-400">{school.counts?.equipment ?? 0} equipment</Text>
-          <Text className="text-xs text-slate-400">{school.counts?.bookings ?? 0} bookings</Text>
+        <View className="mt-4 flex-row justify-between border-t border-border pt-3">
+          <Text className="text-xs text-muted-foreground">{school.counts?.users ?? 0} users</Text>
+          <Text className="text-xs text-muted-foreground">{school.counts?.equipment ?? 0} equipment</Text>
+          <Text className="text-xs text-muted-foreground">{school.counts?.bookings ?? 0} bookings</Text>
         </View>
       </Card>
     </Pressable>
@@ -78,9 +78,9 @@ export function SchoolsScreen() {
         <Pressable
           accessibilityLabel="Create school"
           onPress={() => router.push("/(app)/(superadmin)/school/create" as never)}
-          className="h-10 w-10 items-center justify-center rounded-full bg-blue-700"
+          className="h-10 w-10 items-center justify-center rounded-full bg-primary"
         >
-          <Ionicons name="add" size={24} color="white" />
+          <Ionicons name="add" size={24} color={colors.primaryForeground} />
         </Pressable>
       }
     >
@@ -95,7 +95,7 @@ export function SchoolsScreen() {
         autoCapitalize="none"
         returnKeyType="search"
       />
-      <Text className="mb-1 text-sm font-medium text-slate-300">Subscription status</Text>
+      <Text className="mb-1 text-sm font-medium text-muted-foreground">Subscription status</Text>
       <FilterChips
         options={statusOptions}
         value={status}
@@ -108,8 +108,8 @@ export function SchoolsScreen() {
         schools.map((school) => <SchoolCard key={school.id} school={school} />)
       ) : (
         <Card>
-          <Text className="font-semibold text-white">No schools found</Text>
-          <Text className="mt-1 text-sm text-slate-400">
+          <Text className="font-semibold text-foreground">No schools found</Text>
+          <Text className="mt-1 text-sm text-muted-foreground">
             {term ? "Try a different search." : "Create a school to get started."}
           </Text>
           {!term ? (
@@ -124,14 +124,14 @@ export function SchoolsScreen() {
           <Button variant="secondary" disabled={page <= 1} onPress={() => setPage((value) => value - 1)}>
             Previous
           </Button>
-          <Text className="text-sm text-slate-400">Page {meta.page} of {meta.totalPages}</Text>
+          <Text className="text-sm text-muted-foreground">Page {meta.page} of {meta.totalPages}</Text>
           <Button variant="secondary" disabled={page >= meta.totalPages} onPress={() => setPage((value) => value + 1)}>
             Next
           </Button>
         </View>
       ) : null}
       {query.isError && query.data ? (
-        <Text className="mb-3 text-xs text-amber-300">
+        <Text className="mb-3 text-xs text-warning-soft-foreground">
           {apiErrorMessage(query.error, "Could not refresh schools.")}
         </Text>
       ) : null}

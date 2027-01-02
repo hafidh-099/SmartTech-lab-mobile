@@ -6,7 +6,7 @@ export function Card({
   className = "",
 }: PropsWithChildren<{ className?: string }>) {
   return (
-    <View className={`rounded-2xl border border-slate-700 bg-slate-800 p-4 ${className}`}>
+    <View className={`rounded-2xl border border-border bg-surface p-4 ${className}`}>
       {children}
     </View>
   );

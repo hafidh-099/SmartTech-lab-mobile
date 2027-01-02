@@ -133,7 +133,7 @@ export function StaffScreen() {
     return (
       <Screen>
         <Card>
-          <Text className="font-semibold text-white">
+          <Text className="font-semibold text-foreground">
             Staff management is for Deans.
           </Text>
         </Card>
@@ -256,8 +256,8 @@ export function StaffScreen() {
     >
       <View className="mb-4 flex-row items-center justify-between">
         <View className="flex-1 pr-3">
-          <Text className="text-2xl font-bold text-white">Staff</Text>
-          <Text className="mt-1 text-sm text-slate-400">
+          <Text className="text-2xl font-bold text-foreground">Staff</Text>
+          <Text className="mt-1 text-sm text-muted-foreground">
             Manage members of your school.
           </Text>
         </View>
@@ -286,14 +286,14 @@ export function StaffScreen() {
         autoCapitalize="none"
         returnKeyType="search"
       />
-      <Text className="mb-1 text-sm font-medium text-slate-300">Role</Text>
+      <Text className="mb-1 text-sm font-medium text-muted-foreground">Role</Text>
       <FilterChips
         accessibilityLabel="Staff role filters"
         options={roleOptions}
         selected={roleFilter}
         onChange={changeRole}
       />
-      <Text className="mb-1 text-sm font-medium text-slate-300">Status</Text>
+      <Text className="mb-1 text-sm font-medium text-muted-foreground">Status</Text>
       <FilterChips
         accessibilityLabel="Staff status filters"
         options={statusOptions}
@@ -305,10 +305,10 @@ export function StaffScreen() {
         <ActivityIndicator className="mt-8" color={colors.primaryLight} />
       ) : query.isError && !query.data ? (
         <Card>
-          <Text className="font-semibold text-red-300">
+          <Text className="font-semibold text-destructive-soft-foreground">
             Could not load staff
           </Text>
-          <Text className="mt-2 text-sm text-slate-300">
+          <Text className="mt-2 text-sm text-muted-foreground">
             {apiErrorMessage(query.error, "Please try again.")}
           </Text>
           <Button
@@ -321,8 +321,8 @@ export function StaffScreen() {
         </Card>
       ) : staff.length === 0 ? (
         <Card>
-          <Text className="font-semibold text-white">No staff found</Text>
-          <Text className="mt-1 text-sm text-slate-400">
+          <Text className="font-semibold text-foreground">No staff found</Text>
+          <Text className="mt-1 text-sm text-muted-foreground">
             {debouncedSearch
               ? "Try another name or email."
               : "Invite a staff member to get started."}
@@ -351,7 +351,7 @@ export function StaffScreen() {
           >
             Previous
           </Button>
-          <Text className="text-sm text-slate-400">
+          <Text className="text-sm text-muted-foreground">
             Page {query.data.meta.page} of {query.data.meta.totalPages}
           </Text>
           <Button
@@ -440,14 +440,14 @@ function StaffCard({
   return (
     <Card className="mb-3">
       <View className="flex-row items-start">
-        <View className="mr-3 h-11 w-11 items-center justify-center rounded-full bg-blue-900">
-          <Text className="font-bold text-blue-200">{initials || "?"}</Text>
+        <View className="mr-3 h-11 w-11 items-center justify-center rounded-full bg-primary-soft">
+          <Text className="font-bold text-link">{initials || "?"}</Text>
         </View>
         <View className="flex-1">
-          <Text className="text-base font-semibold text-white">
+          <Text className="text-base font-semibold text-foreground">
             {member.fullName}
           </Text>
-          <Text className="mt-1 text-sm text-slate-400">{member.email}</Text>
+          <Text className="mt-1 text-sm text-muted-foreground">{member.email}</Text>
           <View className="mt-3 flex-row flex-wrap gap-2">
             <Badge label={member.role.replace("_", " ")} tone="blue" />
             <Badge
@@ -461,7 +461,7 @@ function StaffCard({
               }
             />
           </View>
-          <Text className="mt-3 text-xs text-slate-500">
+          <Text className="mt-3 text-xs text-muted-foreground">
             Last login:{" "}
             {member.lastLoginAt ? formatTimestamp(member.lastLoginAt) : "Never"}
           </Text>
@@ -510,18 +510,18 @@ function RoleChangeModal({
       visible={member !== null}
       onRequestClose={onClose}
     >
-      <View className="flex-1 justify-end bg-black/70">
-        <View className="rounded-t-3xl border border-slate-700 bg-slate-900 p-5">
+      <View className="flex-1 justify-end bg-overlay">
+        <View className="rounded-t-3xl border border-border bg-background p-5">
           <View className="mb-4 flex-row items-center justify-between">
-            <Text className="flex-1 pr-3 text-xl font-bold text-white">
+            <Text className="flex-1 pr-3 text-xl font-bold text-foreground">
               Change role
             </Text>
             <Pressable onPress={onClose} accessibilityRole="button">
-              <Text className="px-2 py-1 text-blue-300">Close</Text>
+              <Text className="px-2 py-1 text-link">Close</Text>
             </Pressable>
           </View>
           {member ? (
-            <Text className="mb-3 text-sm text-slate-300">
+            <Text className="mb-3 text-sm text-muted-foreground">
               {member.fullName}
             </Text>
           ) : null}
@@ -535,7 +535,7 @@ function RoleChangeModal({
             onChange={onRoleChange}
           />
           {error ? (
-            <Text className="mb-3 text-sm text-red-300">{error}</Text>
+            <Text className="mb-3 text-sm text-destructive-soft-foreground">{error}</Text>
           ) : null}
           <Button onPress={onSubmit} loading={pending}>
             Update role
@@ -578,23 +578,23 @@ function InvitationModal({
       visible={visible}
       onRequestClose={onClose}
     >
-      <View className="flex-1 justify-end bg-black/70">
+      <View className="flex-1 justify-end bg-overlay">
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-          <View className="max-h-[90%] rounded-t-3xl border border-slate-700 bg-slate-900 p-5">
+          <View className="max-h-[90%] rounded-t-3xl border border-border bg-background p-5">
             <ScrollView keyboardShouldPersistTaps="handled">
               <View className="mb-4 flex-row items-center justify-between">
-                <Text className="text-xl font-bold text-white">
+                <Text className="text-xl font-bold text-foreground">
                   Invite staff
                 </Text>
                 <Pressable onPress={onClose} accessibilityRole="button">
-                  <Text className="px-2 py-1 text-blue-300">Close</Text>
+                  <Text className="px-2 py-1 text-link">Close</Text>
                 </Pressable>
               </View>
               {!invitation ? (
                 <>
-                  <Text className="mb-2 text-sm font-medium text-slate-300">
+                  <Text className="mb-2 text-sm font-medium text-muted-foreground">
                     Role
                   </Text>
                   <FilterChips
@@ -613,12 +613,12 @@ function InvitationModal({
                     keyboardType="number-pad"
                     maxLength={2}
                   />
-                  <Text className="mb-4 text-xs text-slate-500">
+                  <Text className="mb-4 text-xs text-muted-foreground">
                     The invitation can be used once. Share the generated code
                     with the staff member.
                   </Text>
                   {error ? (
-                    <Text className="mb-3 text-sm text-red-300">{error}</Text>
+                    <Text className="mb-3 text-sm text-destructive-soft-foreground">{error}</Text>
                   ) : null}
                   <Button onPress={onCreate} loading={pending}>
                     Create invitation
@@ -626,16 +626,16 @@ function InvitationModal({
                 </>
               ) : (
                 <Card>
-                  <Text className="text-sm text-slate-400">
+                  <Text className="text-sm text-muted-foreground">
                     Invitation code
                   </Text>
                   <Text
                     selectable
-                    className="my-3 text-2xl font-bold tracking-widest text-white"
+                    className="my-3 text-2xl font-bold tracking-widest text-foreground"
                   >
                     {invitation.code}
                   </Text>
-                  <Text className="mb-4 text-sm text-slate-300">
+                  <Text className="mb-4 text-sm text-muted-foreground">
                     Expires {formatTimestamp(invitation.expiresAt)} · one use
                   </Text>
                   <Button className="mb-3" onPress={onCopy}>

@@ -44,38 +44,38 @@ export function AuditLogsScreen() {
         </View>
       </View>
       {(from && !validFrom) || (to && !validTo) ? (
-        <Text className="mb-3 text-xs text-amber-300">Dates must use YYYY-MM-DD. Invalid date filters are not sent.</Text>
+        <Text className="mb-3 text-xs text-warning-soft-foreground">Dates must use YYYY-MM-DD. Invalid date filters are not sent.</Text>
       ) : null}
       {query.isError && query.data ? (
-        <Text className="mb-3 text-xs text-amber-300">{apiErrorMessage(query.error, "Audit logs could not be refreshed.")}</Text>
+        <Text className="mb-3 text-xs text-warning-soft-foreground">{apiErrorMessage(query.error, "Audit logs could not be refreshed.")}</Text>
       ) : null}
       {logs.length ? logs.map((log) => (
         <Card key={log.id} className="mb-3">
           <View className="flex-row items-start justify-between">
             <View className="flex-1 pr-3">
-              <Text className="font-semibold capitalize text-white">{log.action.replace(/_/g, " ")}</Text>
-              <Text className="mt-1 text-xs text-slate-400">{log.entity}{log.entityId ? ` · ${log.entityId}` : ""}</Text>
+              <Text className="font-semibold capitalize text-foreground">{log.action.replace(/_/g, " ")}</Text>
+              <Text className="mt-1 text-xs text-muted-foreground">{log.entity}{log.entityId ? ` · ${log.entityId}` : ""}</Text>
             </View>
-            <Text className="text-right text-[11px] text-slate-500">{formatTimestamp(log.createdAt)}</Text>
+            <Text className="text-right text-[11px] text-muted-foreground">{formatTimestamp(log.createdAt)}</Text>
           </View>
-          <View className="mt-3 border-t border-slate-700 pt-3">
-            <Text className="text-xs text-slate-300">{log.user?.fullName ?? "System"} · {log.user?.email ?? "No actor details"}</Text>
-            {log.school ? <Text className="mt-1 text-xs text-slate-400">{log.school.name}</Text> : null}
+          <View className="mt-3 border-t border-border pt-3">
+            <Text className="text-xs text-muted-foreground">{log.user?.fullName ?? "System"} · {log.user?.email ?? "No actor details"}</Text>
+            {log.school ? <Text className="mt-1 text-xs text-muted-foreground">{log.school.name}</Text> : null}
             {log.metadata && Object.keys(log.metadata).length ? (
-              <Text selectable className="mt-2 text-xs leading-5 text-slate-500">{JSON.stringify(log.metadata)}</Text>
+              <Text selectable className="mt-2 text-xs leading-5 text-muted-foreground">{JSON.stringify(log.metadata)}</Text>
             ) : null}
           </View>
         </Card>
       )) : (
         <Card>
-          <Text className="font-semibold text-white">No audit entries found</Text>
-          <Text className="mt-1 text-sm text-slate-400">Try a wider date range or remove a filter.</Text>
+          <Text className="font-semibold text-foreground">No audit entries found</Text>
+          <Text className="mt-1 text-sm text-muted-foreground">Try a wider date range or remove a filter.</Text>
         </Card>
       )}
       {meta && meta.totalPages > 1 ? (
         <View className="my-2 flex-row items-center justify-between">
           <Button variant="secondary" disabled={page <= 1} onPress={() => setPage((value) => value - 1)}>Previous</Button>
-          <Text className="text-sm text-slate-400">Page {meta.page} of {meta.totalPages}</Text>
+          <Text className="text-sm text-muted-foreground">Page {meta.page} of {meta.totalPages}</Text>
           <Button variant="secondary" disabled={page >= meta.totalPages} onPress={() => setPage((value) => value + 1)}>Next</Button>
         </View>
       ) : null}

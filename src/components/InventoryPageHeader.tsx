@@ -20,11 +20,11 @@ export function InventoryPageHeader({ title }: { title: string }) {
       <Pressable
         accessibilityLabel="Back to inventory"
         onPress={goBack}
-        className="mr-3 h-11 w-11 items-center justify-center rounded-full bg-slate-800"
+        className="mr-3 h-11 w-11 items-center justify-center rounded-full bg-surface"
       >
         <Ionicons name="arrow-back" size={23} color={colors.text} />
       </Pressable>
-      <Text className="flex-1 text-2xl font-bold text-white">{title}</Text>
+      <Text className="flex-1 text-2xl font-bold text-foreground">{title}</Text>
     </View>
   );
 }

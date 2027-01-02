@@ -19,6 +19,7 @@ import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { authErrorMessage, login } from "@/api/auth";
 import { useAuthStore } from "@/store/auth.store";
+import { colors } from "@/theme/colors";
 
 const schema = z.object({
   email: z.string().email("Enter a valid email address"),
@@ -73,7 +74,7 @@ export default function LoginScreen() {
   });
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-950">
+    <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -81,11 +82,11 @@ export default function LoginScreen() {
         <View className="flex-1 overflow-hidden">
           <View
             pointerEvents="none"
-            className="absolute -right-20 top-8 h-56 w-56 rounded-full bg-blue-500/10"
+            className="absolute -right-20 top-8 h-56 w-56 rounded-full bg-primary-soft"
           />
           <View
             pointerEvents="none"
-            className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-blue-600/10"
+            className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-primary-soft"
           />
           <ScrollView
             className="flex-1"
@@ -100,7 +101,7 @@ export default function LoginScreen() {
           >
             <View className="w-full self-center" style={{ maxWidth: 440 }}>
               <View className="mb-7 items-center">
-                <View className="mb-4 h-28 w-28 items-center justify-center rounded-[28px] border border-slate-700 bg-slate-800 p-2">
+                <View className="mb-4 h-28 w-28 items-center justify-center rounded-[28px] border border-border bg-surface p-2">
                   <Image
                     source={require("../../assets/main-logo.png")}
                     className="h-full w-full"
@@ -108,32 +109,32 @@ export default function LoginScreen() {
                     accessibilityLabel="SmartTech Lab logo"
                   />
                 </View>
-                <Text className="text-center text-3xl font-bold tracking-tight text-white">
+                <Text className="text-center text-3xl font-bold tracking-tight text-foreground">
                   SmartTech Lab
                 </Text>
-                <Text className="mt-1 text-center text-sm text-slate-400">
+                <Text className="mt-1 text-center text-sm text-muted-foreground">
                   Laboratory Management System
                 </Text>
               </View>
 
-              <View className="rounded-3xl border border-slate-700/80 bg-slate-800 p-5 shadow-lg shadow-black/20">
-                <Text className="text-2xl font-bold text-white">Welcome back</Text>
-                <Text className="mb-6 mt-1 text-sm text-slate-400">
+              <View className="rounded-3xl border border-border bg-surface p-5 shadow-lg shadow-black/20">
+                <Text className="text-2xl font-bold text-foreground">Welcome back</Text>
+                <Text className="mb-6 mt-1 text-sm text-muted-foreground">
                   Sign in to continue
                 </Text>
 
                 {serverError ? (
                   <View
                     accessibilityRole="alert"
-                    className="mb-4 flex-row items-start rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-3"
+                    className="mb-4 flex-row items-start rounded-xl border border-destructive bg-destructive-soft px-3 py-3"
                   >
                     <Ionicons
                       name="alert-circle"
                       size={19}
-                      color="#f87171"
+                      color={colors.danger}
                       style={{ marginRight: 9, marginTop: 1 }}
                     />
-                    <Text className="flex-1 text-sm leading-5 text-red-300">
+                    <Text className="flex-1 text-sm leading-5 text-destructive-soft-foreground">
                       {serverError}
                     </Text>
                   </View>
@@ -144,13 +145,13 @@ export default function LoginScreen() {
                   name="email"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <View className="mb-4">
-                      <Text className="mb-2 text-sm font-medium text-slate-200">
+                      <Text className="mb-2 text-sm font-medium text-foreground">
                         Email
                       </Text>
                       <TextInput
                         accessibilityLabel="Email"
                         placeholder="you@school.edu"
-                        placeholderTextColor="#64748b"
+                        placeholderTextColor={colors.textMuted}
                         keyboardType="email-address"
                         autoCapitalize="none"
                         autoCorrect={false}
@@ -169,16 +170,16 @@ export default function LoginScreen() {
                           setEmailFocused(false);
                         }}
                         onFocus={() => setEmailFocused(true)}
-                        className={`min-h-[52px] rounded-xl border bg-slate-900 px-4 text-base text-white ${
+                        className={`min-h-[52px] rounded-xl border bg-background px-4 text-base text-foreground ${
                           errors.email
-                            ? "border-red-500"
+                            ? "border-destructive"
                             : emailFocused
-                              ? "border-blue-500"
-                              : "border-slate-700"
+                              ? "border-primary"
+                              : "border-border"
                         }`}
                       />
                       {errors.email?.message ? (
-                        <Text className="mt-1.5 text-xs text-red-400">
+                        <Text className="mt-1.5 text-xs text-destructive-soft-foreground">
                           {errors.email.message}
                         </Text>
                       ) : null}
@@ -191,23 +192,23 @@ export default function LoginScreen() {
                   name="password"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <View className="mb-2">
-                      <Text className="mb-2 text-sm font-medium text-slate-200">
+                      <Text className="mb-2 text-sm font-medium text-foreground">
                         Password
                       </Text>
                       <View
-                        className={`min-h-[52px] flex-row items-center rounded-xl border bg-slate-900 ${
+                        className={`min-h-[52px] flex-row items-center rounded-xl border bg-background ${
                           errors.password
-                            ? "border-red-500"
+                            ? "border-destructive"
                             : passwordFocused
-                              ? "border-blue-500"
-                              : "border-slate-700"
+                              ? "border-primary"
+                              : "border-border"
                         }`}
                       >
                         <TextInput
                           ref={passwordInput}
                           accessibilityLabel="Password"
                           placeholder="Enter your password"
-                          placeholderTextColor="#64748b"
+                          placeholderTextColor={colors.textMuted}
                           secureTextEntry={!showPassword}
                           autoComplete="password"
                           textContentType="password"
@@ -224,7 +225,7 @@ export default function LoginScreen() {
                             setPasswordFocused(false);
                           }}
                           onFocus={() => setPasswordFocused(true)}
-                          className="min-h-[50px] flex-1 px-4 text-base text-white"
+                          className="min-h-[50px] flex-1 px-4 text-base text-foreground"
                         />
                         <Pressable
                           accessibilityRole="button"
@@ -236,12 +237,12 @@ export default function LoginScreen() {
                           <Ionicons
                             name={showPassword ? "eye-off-outline" : "eye-outline"}
                             size={21}
-                            color="#94a3b8"
+                            color={colors.textMuted}
                           />
                         </Pressable>
                       </View>
                       {errors.password?.message ? (
-                        <Text className="mt-1.5 text-xs text-red-400">
+                        <Text className="mt-1.5 text-xs text-destructive-soft-foreground">
                           {errors.password.message}
                         </Text>
                       ) : null}
@@ -254,31 +255,31 @@ export default function LoginScreen() {
                   accessibilityState={{ disabled: !canSubmit, busy: submitting }}
                   disabled={!canSubmit}
                   onPress={() => void submit()}
-                  className={`min-h-[52px] flex-row items-center justify-center rounded-xl bg-blue-600 px-4 ${
-                    canSubmit ? "active:bg-blue-500" : "opacity-50"
+                  className={`min-h-[52px] flex-row items-center justify-center rounded-xl bg-primary px-4 ${
+                    canSubmit ? "active:bg-primary" : "opacity-50"
                   }`}
                 >
                   {submitting ? (
-                    <ActivityIndicator color="#ffffff" />
+                    <ActivityIndicator color={colors.primaryForeground} />
                   ) : (
-                    <Text className="text-base font-semibold text-white">Sign in</Text>
+                    <Text className="text-base font-semibold text-primary-foreground">Sign in</Text>
                   )}
                 </Pressable>
               </View>
 
               <View className="mt-5 flex-row items-center justify-center">
-                <Text className="text-sm text-slate-400">
+                <Text className="text-sm text-muted-foreground">
                   Don&apos;t have an account?{" "}
                 </Text>
                 <Link
                   href="/(auth)/register"
-                  className="text-sm font-semibold text-blue-300"
+                  className="text-sm font-semibold text-link"
                 >
                   Register
                 </Link>
               </View>
             </View>
-            <Text className="mt-8 text-center text-xs text-slate-500">
+            <Text className="mt-8 text-center text-xs text-muted-foreground">
               SmartTech Lab · v1.0
             </Text>
           </ScrollView>

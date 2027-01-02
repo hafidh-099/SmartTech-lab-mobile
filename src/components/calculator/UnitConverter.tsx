@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Tabs, type TabOption } from "@/components/ui/Tabs";
+import { colors } from "@/theme/colors";
 
 type Category = "Mass" | "Volume" | "Temperature" | "Amount";
 type Unit = "g" | "kg" | "mg" | "mL" | "L" | "µL" | "°C" | "K" | "°F" | "mol" | "mmol";
@@ -171,30 +172,30 @@ export function UnitConverter() {
           <Pressable
             accessibilityRole="button"
             onPress={cycleFrom}
-            className="min-h-12 flex-1 items-center justify-center rounded-xl bg-slate-700"
+            className="min-h-12 flex-1 items-center justify-center rounded-xl bg-surface-2"
           >
-            <Text className="font-semibold text-white">{from}</Text>
+            <Text className="font-semibold text-foreground">{from}</Text>
           </Pressable>
           <Pressable
             accessibilityLabel="Swap conversion units"
             onPress={swapUnits}
-            className="mx-3 h-11 w-11 items-center justify-center rounded-full bg-blue-700"
+            className="mx-3 h-11 w-11 items-center justify-center rounded-full bg-primary"
           >
-            <Ionicons name="swap-horizontal" size={23} color="white" />
+            <Ionicons name="swap-horizontal" size={23} color={colors.primaryForeground} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
             onPress={cycleTo}
-            className="min-h-12 flex-1 items-center justify-center rounded-xl bg-slate-700"
+            className="min-h-12 flex-1 items-center justify-center rounded-xl bg-surface-2"
           >
-            <Text className="font-semibold text-white">{to}</Text>
+            <Text className="font-semibold text-foreground">{to}</Text>
           </Pressable>
         </View>
-        <View className="rounded-xl bg-slate-950 p-4">
-          <Text className="text-xs font-semibold uppercase text-slate-500">
+        <View className="rounded-xl bg-background p-4">
+          <Text className="text-xs font-semibold uppercase text-muted-foreground">
             Converted value
           </Text>
-          <Text className="mt-2 text-2xl font-bold text-blue-300">
+          <Text className="mt-2 text-2xl font-bold text-link">
             {converted ? `${converted} ${to}` : `— ${to}`}
           </Text>
         </View>
@@ -209,20 +210,20 @@ export function UnitConverter() {
         ) : null}
       </Card>
       <View className="mb-3 mt-5 flex-row items-center justify-between">
-        <Text className="text-lg font-bold text-white">Recent conversions</Text>
+        <Text className="text-lg font-bold text-foreground">Recent conversions</Text>
         {history.length ? (
           <Pressable onPress={() => void clearHistory()}>
-            <Text className="font-semibold text-red-300">Clear</Text>
+            <Text className="font-semibold text-destructive-soft-foreground">Clear</Text>
           </Pressable>
         ) : null}
       </View>
       {historyError ? (
-        <Text className="mb-3 text-sm text-amber-300">{historyError}</Text>
+        <Text className="mb-3 text-sm text-warning-soft-foreground">{historyError}</Text>
       ) : null}
       {history.map((item) => (
         <Card className="mb-2" key={item.key}>
-          <Text className="font-mono text-slate-200">{item.conversion}</Text>
-          <Text className="mt-1 text-xs text-slate-500">
+          <Text className="font-mono text-foreground">{item.conversion}</Text>
+          <Text className="mt-1 text-xs text-muted-foreground">
             {new Date(item.createdAt).toLocaleString()}
           </Text>
         </Card>

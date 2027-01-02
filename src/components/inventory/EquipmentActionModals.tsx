@@ -100,10 +100,10 @@ export function EquipmentAdjustModal({
         if (!mutation.isPending) onClose();
       }}
     >
-      <View className="flex-1 justify-end bg-black/70 p-3">
+      <View className="flex-1 justify-end bg-overlay p-3">
         <Card className="rounded-3xl p-5">
-          <Text className="mb-1 text-xl font-bold text-white">Adjust quantity</Text>
-          <Text className="mb-3 text-sm text-slate-400">
+          <Text className="mb-1 text-xl font-bold text-foreground">Adjust quantity</Text>
+          <Text className="mb-3 text-sm text-muted-foreground">
             {equipment?.name} · current {equipment ? `${Number(equipment.currentQuantity)} ${equipment.unit}` : ""}
           </Text>
           <Controller
@@ -146,7 +146,7 @@ export function EquipmentAdjustModal({
             )}
           />
           {mutation.isError ? (
-            <Text className="mb-3 text-sm text-red-300">{getApiErrorMessage(mutation.error)}</Text>
+            <Text className="mb-3 text-sm text-destructive-soft-foreground">{getApiErrorMessage(mutation.error)}</Text>
           ) : null}
           <View className="flex-row gap-3">
             <Button className="flex-1" variant="secondary" onPress={onClose} disabled={mutation.isPending}>Cancel</Button>
@@ -221,10 +221,10 @@ export function EquipmentServiceModal({
 
   return (
     <Modal transparent animationType="slide" visible={visible} onRequestClose={onClose}>
-      <View className="flex-1 justify-end bg-black/70 p-3">
+      <View className="flex-1 justify-end bg-overlay p-3">
         <Card className="rounded-3xl p-5">
-          <Text className="mb-1 text-xl font-bold text-white">Record service</Text>
-          <Text className="mb-4 text-sm text-slate-400">{equipment?.name}</Text>
+          <Text className="mb-1 text-xl font-bold text-foreground">Record service</Text>
+          <Text className="mb-4 text-sm text-muted-foreground">{equipment?.name}</Text>
           <DatePickerField
             label="Serviced at"
             value={servicedAt}
@@ -248,7 +248,7 @@ export function EquipmentServiceModal({
             error={errors.nextServiceDate}
           />
           {mutation.isError ? (
-            <Text className="mb-3 text-sm text-red-300">{getApiErrorMessage(mutation.error)}</Text>
+            <Text className="mb-3 text-sm text-destructive-soft-foreground">{getApiErrorMessage(mutation.error)}</Text>
           ) : null}
           <View className="flex-row gap-3">
             <Button className="flex-1" variant="secondary" onPress={onClose} disabled={mutation.isPending}>Cancel</Button>

@@ -338,14 +338,14 @@ export function SchoolDetailScreen() {
       {school ? (
         <>
           {mutationError ? (
-            <Card className="mb-3 border-red-900">
-              <Text className="text-sm text-red-300">{apiErrorMessage(mutationError, "The action could not be completed.")}</Text>
+            <Card className="mb-3 border-destructive">
+              <Text className="text-sm text-destructive-soft-foreground">{apiErrorMessage(mutationError, "The action could not be completed.")}</Text>
             </Card>
           ) : null}
           <Card className="mb-4">
             <View className="mb-3 flex-row items-start justify-between">
               <View className="flex-1 pr-3">
-                <Text className="text-xs uppercase tracking-wide text-slate-500">School status</Text>
+                <Text className="text-xs uppercase tracking-wide text-muted-foreground">School status</Text>
                 <View className="mt-2 flex-row flex-wrap gap-2">
                   <StatusBadge status={school.isActive ? school.subscriptionStatus : "inactive"} />
                   {school.subscription ? <StatusBadge status={school.subscription.computedState} /> : null}
@@ -354,7 +354,7 @@ export function SchoolDetailScreen() {
               <Pressable
                 accessibilityLabel="Edit school details"
                 onPress={openEditSchool}
-                className="h-10 w-10 items-center justify-center rounded-full bg-slate-700"
+                className="h-10 w-10 items-center justify-center rounded-full bg-surface-2"
               >
                 <Ionicons name="pencil-outline" size={19} color={colors.text} />
               </Pressable>
@@ -366,36 +366,36 @@ export function SchoolDetailScreen() {
               ["District", school.district],
               ["Created", formatTimestamp(school.createdAt)],
             ].map(([label, value]) => (
-              <View key={label} className="border-t border-slate-700 py-3">
-                <Text className="text-xs uppercase tracking-wide text-slate-500">{label}</Text>
-                <Text className="mt-1 text-sm text-slate-100">{value || "Not set"}</Text>
+              <View key={label} className="border-t border-border py-3">
+                <Text className="text-xs uppercase tracking-wide text-muted-foreground">{label}</Text>
+                <Text className="mt-1 text-sm text-foreground">{value || "Not set"}</Text>
               </View>
             ))}
           </Card>
 
           <Card className="mb-4">
             <View className="mb-3 flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-white">Subscription</Text>
-              <Pressable onPress={openEditSubscription} className="rounded-full bg-slate-700 px-3 py-2">
-                <Text className="text-xs font-semibold text-blue-200">Edit</Text>
+              <Text className="text-lg font-bold text-foreground">Subscription</Text>
+              <Pressable onPress={openEditSubscription} className="rounded-full bg-surface-2 px-3 py-2">
+                <Text className="text-xs font-semibold text-link">Edit</Text>
               </Pressable>
             </View>
             <View className="flex-row items-center justify-between">
-              <Text className="text-sm text-slate-300">License expiry</Text>
-              <Text className="text-sm font-medium text-white">
+              <Text className="text-sm text-muted-foreground">License expiry</Text>
+              <Text className="text-sm font-medium text-foreground">
                 {school.licenseExpiryDate ? new Date(school.licenseExpiryDate).toLocaleDateString() : "Not set"}
               </Text>
             </View>
             {school.subscription?.daysRemaining !== null && school.subscription?.daysRemaining !== undefined ? (
-              <Text className="mt-2 text-xs text-slate-400">{school.subscription.daysRemaining} days remaining</Text>
+              <Text className="mt-2 text-xs text-muted-foreground">{school.subscription.daysRemaining} days remaining</Text>
             ) : null}
           </Card>
 
           <Card className="mb-4">
             <View className="mb-3 flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-white">School activity</Text>
+              <Text className="text-lg font-bold text-foreground">School activity</Text>
               <Pressable onPress={() => router.push(`/(app)/(superadmin)/users?school_id=${school.id}` as never)}>
-                <Text className="text-sm font-semibold text-blue-300">View users</Text>
+                <Text className="text-sm font-semibold text-link">View users</Text>
               </Pressable>
             </View>
             <View className="flex-row flex-wrap justify-between">
@@ -407,9 +407,9 @@ export function SchoolDetailScreen() {
                 ["Equipment", school.staffSummary.equipment],
                 ["Bookings", school.staffSummary.bookings],
               ].map(([label, value]) => (
-                <View key={label} className="mb-3 w-[48%] rounded-xl bg-slate-900 p-3">
-                  <Text className="text-xl font-bold text-white">{value}</Text>
-                  <Text className="mt-1 text-xs text-slate-400">{label}</Text>
+                <View key={label} className="mb-3 w-[48%] rounded-xl bg-background p-3">
+                  <Text className="text-xl font-bold text-foreground">{value}</Text>
+                  <Text className="mt-1 text-xs text-muted-foreground">{label}</Text>
                 </View>
               ))}
             </View>
@@ -417,22 +417,22 @@ export function SchoolDetailScreen() {
 
           <Card className="mb-4">
             <View className="mb-3 flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-white">Dean</Text>
+              <Text className="text-lg font-bold text-foreground">Dean</Text>
               {!school.dean ? (
-                <Pressable onPress={() => setDialog("dean")} className="rounded-full bg-blue-700 px-3 py-2">
-                  <Text className="text-xs font-semibold text-white">Add dean</Text>
+                <Pressable onPress={() => setDialog("dean")} className="rounded-full bg-primary px-3 py-2">
+                  <Text className="text-xs font-semibold text-primary-foreground">Add dean</Text>
                 </Pressable>
               ) : null}
             </View>
             {school.dean ? (
               <>
-                <Text className="font-semibold text-white">{school.dean.fullName}</Text>
-                <Text className="mt-1 text-sm text-slate-400">{school.dean.email}</Text>
+                <Text className="font-semibold text-foreground">{school.dean.fullName}</Text>
+                <Text className="mt-1 text-sm text-muted-foreground">{school.dean.email}</Text>
                 <View className="mt-3 flex-row flex-wrap gap-2">
                   <StatusBadge status={school.dean.status} />
                 </View>
-                <Pressable onPress={openEditDean} className="mt-3 self-start rounded-full bg-slate-700 px-3 py-2">
-                  <Text className="text-xs font-semibold text-blue-200">Edit dean details</Text>
+                <Pressable onPress={openEditDean} className="mt-3 self-start rounded-full bg-surface-2 px-3 py-2">
+                  <Text className="text-xs font-semibold text-link">Edit dean details</Text>
                 </Pressable>
                 <View className="mt-4 flex-row flex-wrap gap-2">
                   <Button
@@ -452,7 +452,7 @@ export function SchoolDetailScreen() {
                 </View>
               </>
             ) : (
-              <Text className="text-sm text-slate-400">No dean is assigned to this school.</Text>
+              <Text className="text-sm text-muted-foreground">No dean is assigned to this school.</Text>
             )}
           </Card>
 
@@ -471,16 +471,16 @@ export function SchoolDetailScreen() {
           </View>
 
           <Card className="mb-3">
-            <Text className="mb-2 text-lg font-bold text-white">Recent audit activity</Text>
+            <Text className="mb-2 text-lg font-bold text-foreground">Recent audit activity</Text>
             {school.recentAuditLogs.length ? (
               school.recentAuditLogs.slice(0, 5).map((log) => (
-                <View key={log.id} className="border-b border-slate-700 py-3 last:border-b-0">
-                  <Text className="font-semibold text-slate-100">{log.action.replace(/_/g, " ")}</Text>
-                  <Text className="mt-1 text-xs text-slate-400">{log.user?.fullName ?? "System"} · {formatTimestamp(log.createdAt)}</Text>
+                <View key={log.id} className="border-b border-border py-3 last:border-b-0">
+                  <Text className="font-semibold text-foreground">{log.action.replace(/_/g, " ")}</Text>
+                  <Text className="mt-1 text-xs text-muted-foreground">{log.user?.fullName ?? "System"} · {formatTimestamp(log.createdAt)}</Text>
                 </View>
               ))
             ) : (
-              <Text className="py-2 text-sm text-slate-400">No recent school activity.</Text>
+              <Text className="py-2 text-sm text-muted-foreground">No recent school activity.</Text>
             )}
           </Card>
 
@@ -607,13 +607,13 @@ function SchoolDialog({
   const title = dialog === "school" ? "Edit school" : dialog === "subscription" ? "Edit subscription" : dialog === "dean-edit" ? "Edit dean" : "Add dean";
   return (
     <Modal visible={dialog !== null} transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 justify-end bg-black/70">
+      <View className="flex-1 justify-end bg-overlay">
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <View className="max-h-[90%] rounded-t-3xl border border-slate-700 bg-slate-900 p-5">
+          <View className="max-h-[90%] rounded-t-3xl border border-border bg-background p-5">
             <View className="mb-4 flex-row items-center justify-between">
-              <Text className="text-xl font-bold text-white">{title}</Text>
+              <Text className="text-xl font-bold text-foreground">{title}</Text>
               <Pressable accessibilityRole="button" onPress={onClose}>
-                <Text className="px-2 py-1 text-blue-300">Close</Text>
+                <Text className="px-2 py-1 text-link">Close</Text>
               </Pressable>
             </View>
             {dialog === "school" ? (
@@ -627,17 +627,17 @@ function SchoolDialog({
             ) : null}
             {dialog === "subscription" ? (
               <>
-                <Text className="mb-1 text-sm font-medium text-slate-300">Status</Text>
+                <Text className="mb-1 text-sm font-medium text-muted-foreground">Status</Text>
                 <FilterChips options={subscriptionOptions} value={status} onChange={onStatus} />
                 <Input label="License expiry (YYYY-MM-DD)" value={expiry} onChangeText={onExpiry} placeholder="2027-12-31" maxLength={10} />
-                <Text className="mb-3 text-xs leading-5 text-slate-500">
+                <Text className="mb-3 text-xs leading-5 text-muted-foreground">
                   The API cannot clear an existing expiry date. Leave this blank to keep the current date.
                 </Text>
               </>
             ) : null}
             {dialog === "dean" ? (
               <>
-                <Text className="mb-3 text-sm text-slate-400">A temporary password will be created and emailed.</Text>
+                <Text className="mb-3 text-sm text-muted-foreground">A temporary password will be created and emailed.</Text>
                 <Input label="Full name" value={deanName} onChangeText={onDeanName} autoCapitalize="words" />
                 <Input label="Email" value={deanEmail} onChangeText={onDeanEmail} keyboardType="email-address" autoCapitalize="none" />
                 <Input label="Phone" value={deanPhone} onChangeText={onDeanPhone} keyboardType="phone-pad" />
@@ -651,7 +651,7 @@ function SchoolDialog({
               </>
             ) : null}
             {error ? (
-              <Text className="mb-3 text-sm text-red-300">{apiErrorMessage(error, "The action could not be completed.")}</Text>
+              <Text className="mb-3 text-sm text-destructive-soft-foreground">{apiErrorMessage(error, "The action could not be completed.")}</Text>
             ) : null}
             <Button
               loading={saving}

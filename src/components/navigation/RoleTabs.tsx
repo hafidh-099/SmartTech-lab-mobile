@@ -69,11 +69,11 @@ export function RoleTabs({
               const center = tab.name === "calculator";
               return (
                 <View
-                  className={`${center ? "h-11 w-11 rounded-2xl" : ""} items-center justify-center ${center && focused ? "bg-blue-600" : ""}`}
+                  className={`${center ? "h-11 w-11 rounded-2xl" : ""} items-center justify-center ${center && focused ? "bg-primary" : ""}`}
                 >
                   <Ionicons
                     name={tab.icon}
-                    color={iconColor}
+                    color={center && focused ? colors.primaryForeground : iconColor}
                     size={Math.max(size, 26)}
                   />
                 </View>

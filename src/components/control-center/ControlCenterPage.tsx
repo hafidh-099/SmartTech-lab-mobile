@@ -66,7 +66,7 @@ export function ControlCenterPage({
           <Pressable
             accessibilityLabel="Go back"
             onPress={onBack}
-            className="mr-3 h-11 w-11 items-center justify-center rounded-full bg-slate-800"
+            className="mr-3 h-11 w-11 items-center justify-center rounded-full bg-surface"
           >
             <Ionicons name="arrow-back" size={23} color={colors.text} />
           </Pressable>
@@ -74,26 +74,26 @@ export function ControlCenterPage({
           <Pressable
             accessibilityLabel="Open menu"
             onPress={() => setDrawerVisible(true)}
-            className="mr-3 h-11 w-11 items-center justify-center rounded-full bg-slate-800"
+            className="mr-3 h-11 w-11 items-center justify-center rounded-full bg-surface"
           >
             <Ionicons name="menu-outline" size={26} color={colors.text} />
           </Pressable>
         )}
         <View className="flex-1">
-          <Text className="text-xl font-bold text-white">{title}</Text>
-          {subtitle ? <Text className="mt-1 text-xs text-slate-400">{subtitle}</Text> : null}
+          <Text className="text-xl font-bold text-foreground">{title}</Text>
+          {subtitle ? <Text className="mt-1 text-xs text-muted-foreground">{subtitle}</Text> : null}
         </View>
         {rightAction}
       </View>
       {query?.isLoading && query.data === undefined ? (
         <View className="items-center py-12">
           <ActivityIndicator color={colors.primaryLight} size="large" />
-          <Text className="mt-3 text-sm text-slate-400">Loading {title.toLowerCase()}…</Text>
+          <Text className="mt-3 text-sm text-muted-foreground">Loading {title.toLowerCase()}…</Text>
         </View>
       ) : noDataError ? (
         <Card>
-          <Text className="font-semibold text-red-300">Could not load {title.toLowerCase()}</Text>
-          <Text className="mt-2 text-sm text-slate-300">
+          <Text className="font-semibold text-destructive-soft-foreground">Could not load {title.toLowerCase()}</Text>
+          <Text className="mt-2 text-sm text-muted-foreground">
             {apiErrorMessage(query?.error, "Check your connection and try again.")}
           </Text>
           <Button className="mt-4" variant="secondary" onPress={() => void query?.refetch()}>
@@ -103,12 +103,12 @@ export function ControlCenterPage({
       ) : (
         <>
           {query?.isError ? (
-            <Card className="mb-3 border-amber-900">
-              <Text className="text-sm text-amber-200">
+            <Card className="mb-3 border-warning">
+              <Text className="text-sm text-warning-soft-foreground">
                 Refresh failed. Showing the most recently loaded information.
               </Text>
               <Pressable onPress={() => void query.refetch()} className="mt-2">
-                <Text className="font-semibold text-blue-300">Try again</Text>
+                <Text className="font-semibold text-link">Try again</Text>
               </Pressable>
             </Card>
           ) : null}
@@ -141,11 +141,11 @@ export function MetricCard({
   }[tone];
   return (
     <Card className="mb-3 w-[48%]">
-      <View className="mb-3 h-10 w-10 items-center justify-center rounded-xl bg-slate-700">
+      <View className="mb-3 h-10 w-10 items-center justify-center rounded-xl bg-surface-2">
         <Ionicons name={icon} color={iconColor} size={21} />
       </View>
-      <Text className="text-2xl font-bold text-white">{value}</Text>
-      <Text className="mt-1 text-xs text-slate-400">{label}</Text>
+      <Text className="text-2xl font-bold text-foreground">{value}</Text>
+      <Text className="mt-1 text-xs text-muted-foreground">{label}</Text>
     </Card>
   );
 }
@@ -168,10 +168,10 @@ export function FilterChips<T extends string>({
           key={option.value}
           onPress={() => onChange(option.value)}
           className={`rounded-full border px-3 py-2 ${
-            option.value === value ? "border-blue-600 bg-blue-700" : "border-slate-700 bg-slate-800"
+            option.value === value ? "border-primary bg-primary" : "border-border bg-surface"
           }`}
         >
-          <Text className="text-xs font-semibold text-slate-100">{option.label}</Text>
+          <Text className={`text-xs font-semibold ${option.value === value ? "text-primary-foreground" : "text-foreground"}`}>{option.label}</Text>
         </Pressable>
       ))}
     </View>
@@ -210,13 +210,13 @@ export function OneTimePasswordModal({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <View className="flex-1 justify-center bg-black/70 px-5">
-        <Card className="border-blue-900">
-          <Text className="text-xl font-bold text-white">One-time password</Text>
-          <Text className="mt-2 text-sm leading-5 text-slate-300">
+      <View className="flex-1 justify-center bg-overlay px-5">
+        <Card className="border-primary">
+          <Text className="text-xl font-bold text-foreground">One-time password</Text>
+          <Text className="mt-2 text-sm leading-5 text-muted-foreground">
             Share this temporary password securely. The user should change it after signing in.
           </Text>
-          <Text selectable className="my-5 rounded-xl bg-slate-900 p-4 text-center text-lg font-bold tracking-widest text-blue-200">
+          <Text selectable className="my-5 rounded-xl bg-background p-4 text-center text-lg font-bold tracking-widest text-link">
             {password}
           </Text>
           <Button className="mb-3" onPress={() => void copyPassword()}>

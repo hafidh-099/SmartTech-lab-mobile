@@ -238,8 +238,8 @@ export function SolutionCalculator() {
 
   return (
     <View>
-      <Text className="mb-1 text-lg font-bold text-white">Solution Calculator</Text>
-      <Text className="mb-4 text-sm text-slate-400">
+      <Text className="mb-1 text-lg font-bold text-foreground">Solution Calculator</Text>
+      <Text className="mb-4 text-sm text-muted-foreground">
         Calculate common laboratory solution preparations.
       </Text>
       <Tabs options={modeOptions} value={mode} onChange={(next) => {
@@ -251,15 +251,15 @@ export function SolutionCalculator() {
 
       {mode === "solid" ? (
         <Card className="mb-4">
-          <Text className="mb-3 font-semibold text-slate-200">Common compound</Text>
+          <Text className="mb-3 font-semibold text-foreground">Common compound</Text>
           <View className="flex-row flex-wrap gap-2">
             {compounds.map((compound) => (
               <Pressable
                 key={compound.name}
                 onPress={() => updateValue("molarMass", compound.mr)}
-                className={`rounded-full border px-3 py-2 ${selectedCompound?.name === compound.name ? "border-blue-400 bg-blue-900" : "border-slate-600 bg-slate-900"}`}
+                className={`rounded-full border px-3 py-2 ${selectedCompound?.name === compound.name ? "border-primary bg-primary-soft" : "border-border bg-background"}`}
               >
-                <Text className="text-sm text-slate-100">{compound.name}</Text>
+                <Text className="text-sm text-foreground">{compound.name}</Text>
               </Pressable>
             ))}
           </View>
@@ -290,32 +290,32 @@ export function SolutionCalculator() {
               <Pressable
                 key={unit}
                 onPress={() => updateValue("volumeUnit", unit)}
-                className={`rounded-lg px-4 py-2 ${values.volumeUnit === unit ? "bg-blue-600" : "bg-slate-700"}`}
+                className={`rounded-lg px-4 py-2 ${values.volumeUnit === unit ? "bg-primary" : "bg-surface-2"}`}
               >
-                <Text className="font-semibold text-white">{unit}</Text>
+                <Text className={`font-semibold ${values.volumeUnit === unit ? "text-primary-foreground" : "text-foreground"}`}>{unit}</Text>
               </Pressable>
             ))}
           </View>
         ) : null}
         {formError ? (
-          <Text className="mb-3 text-sm text-red-400">{formError}</Text>
+          <Text className="mb-3 text-sm text-destructive-soft-foreground">{formError}</Text>
         ) : null}
         <Button onPress={calculate}>Calculate</Button>
       </Card>
 
       {result ? (
-        <Card className="mb-4 border-blue-800">
-          <Text className="text-sm font-semibold uppercase tracking-wide text-blue-300">
+        <Card className="mb-4 border-primary">
+          <Text className="text-sm font-semibold uppercase tracking-wide text-link">
             Result
           </Text>
-          <Text className="my-2 text-3xl font-bold text-white">
+          <Text className="my-2 text-3xl font-bold text-foreground">
             {Number(result.value.toPrecision(6)).toString()} {result.unit}
           </Text>
-          <View className="mb-4 rounded-lg bg-slate-950 p-3">
-            <Text className="mb-1 text-xs font-semibold uppercase text-slate-400">
+          <View className="mb-4 rounded-lg bg-background p-3">
+            <Text className="mb-1 text-xs font-semibold uppercase text-muted-foreground">
               Working
             </Text>
-            <Text className="font-mono text-sm text-slate-200">
+            <Text className="font-mono text-sm text-foreground">
               {result.formula}
               {"\n"}= {result.substitution}
               {"\n"}= {result.summary}
@@ -328,26 +328,26 @@ export function SolutionCalculator() {
       ) : null}
 
       {storageError ? (
-        <Text className="mb-3 text-sm text-amber-300">{storageError}</Text>
+        <Text className="mb-3 text-sm text-warning-soft-foreground">{storageError}</Text>
       ) : null}
       <View className="mb-3 mt-2 flex-row items-center justify-between">
-        <Text className="text-lg font-bold text-white">History</Text>
+        <Text className="text-lg font-bold text-foreground">History</Text>
         {history.length ? (
           <Pressable onPress={() => void clearHistory()}>
-            <Text className="font-semibold text-red-300">Clear</Text>
+            <Text className="font-semibold text-destructive-soft-foreground">Clear</Text>
           </Pressable>
         ) : null}
       </View>
       {history.length === 0 ? (
-        <Text className="mb-6 text-sm text-slate-500">
+        <Text className="mb-6 text-sm text-muted-foreground">
           Saved calculations will appear here.
         </Text>
       ) : (
         history.map((item) => (
           <Pressable key={item.id} onPress={() => reopen(item)}>
             <Card className="mb-2">
-              <Text className="font-semibold text-slate-100">{item.summary}</Text>
-              <Text className="mt-1 text-xs text-slate-500">
+              <Text className="font-semibold text-foreground">{item.summary}</Text>
+              <Text className="mt-1 text-xs text-muted-foreground">
                 {new Date(item.createdAt).toLocaleString()} · {item.mode}
               </Text>
             </Card>

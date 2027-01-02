@@ -105,7 +105,7 @@ export function BookingsScreen() {
     return (
       <Screen>
         <Card>
-          <Text className="font-semibold text-white">
+          <Text className="font-semibold text-foreground">
             Bookings are available to lab staff and Teachers.
           </Text>
         </Card>
@@ -141,17 +141,17 @@ export function BookingsScreen() {
             if (router.canGoBack()) router.back();
             else router.replace(homePath(role) as never);
           }}
-          className="mb-3 h-10 w-10 items-center justify-center rounded-full bg-slate-800"
+          className="mb-3 h-10 w-10 items-center justify-center rounded-full bg-surface"
         >
           <Ionicons name="arrow-back" size={20} color={colors.text} />
         </Pressable>
       ) : null}
       <View className="mb-4 flex-row items-center justify-between">
         <View className="flex-1 pr-3">
-          <Text className="text-2xl font-bold text-white">
+          <Text className="text-2xl font-bold text-foreground">
             {isTeacher ? "My Bookings" : "Bookings"}
           </Text>
-          <Text className="mt-1 text-sm text-slate-400">
+          <Text className="mt-1 text-sm text-muted-foreground">
             {isTechnician
               ? "Review and manage lab session requests."
               : isTeacher
@@ -168,10 +168,10 @@ export function BookingsScreen() {
 
       {(isDean || isTechnician) && status === "all" && query.data ? (
         <Card className="mb-4">
-          <Text className="mb-2 text-sm font-medium text-slate-300">
+          <Text className="mb-2 text-sm font-medium text-muted-foreground">
             Status counts on this page
           </Text>
-          <Text className="text-sm text-slate-200">
+          <Text className="text-sm text-foreground">
             Pending {counts.pending} · Approved {counts.approved} · Completed{" "}
             {counts.completed}
           </Text>
@@ -188,7 +188,7 @@ export function BookingsScreen() {
         placeholder="Title, topic, teacher, class, lab"
         returnKeyType="search"
       />
-      <Text className="mb-1 text-sm font-medium text-slate-300">Status</Text>
+      <Text className="mb-1 text-sm font-medium text-muted-foreground">Status</Text>
       <FilterChips
         accessibilityLabel="Booking status filters"
         options={statusOptions}
@@ -203,10 +203,10 @@ export function BookingsScreen() {
         <ActivityIndicator className="mt-8" color={colors.primaryLight} />
       ) : query.isError && !query.data ? (
         <Card>
-          <Text className="font-semibold text-red-300">
+          <Text className="font-semibold text-destructive-soft-foreground">
             Could not load bookings
           </Text>
-          <Text className="mt-2 text-sm text-slate-300">
+          <Text className="mt-2 text-sm text-muted-foreground">
             {apiErrorMessage(query.error, "Please try again.")}
           </Text>
           <Button
@@ -219,8 +219,8 @@ export function BookingsScreen() {
         </Card>
       ) : bookings.length === 0 ? (
         <Card>
-          <Text className="font-semibold text-white">No bookings found</Text>
-          <Text className="mt-1 text-sm text-slate-400">
+          <Text className="font-semibold text-foreground">No bookings found</Text>
+          <Text className="mt-1 text-sm text-muted-foreground">
             {debouncedSearch
               ? "Try another search or filter."
               : isTeacher
@@ -255,7 +255,7 @@ export function BookingsScreen() {
           >
             Previous
           </Button>
-          <Text className="text-sm text-slate-400">
+          <Text className="text-sm text-muted-foreground">
             Page {query.data.meta.page} of {query.data.meta.totalPages}
           </Text>
           <Button
@@ -331,27 +331,27 @@ function BookingCard({
     <Card className="mb-3">
       <Pressable accessibilityRole="button" onPress={onOpen}>
         <View className="flex-row items-start justify-between gap-2">
-          <Text className="flex-1 text-base font-semibold text-white">
+          <Text className="flex-1 text-base font-semibold text-foreground">
             {booking.title}
           </Text>
           <BookingStatusBadge status={booking.status} />
         </View>
-        <Text className="mt-1 text-sm text-blue-200">{booking.topic}</Text>
-        <Text className="mt-2 text-sm text-slate-300">
+        <Text className="mt-1 text-sm text-link">{booking.topic}</Text>
+        <Text className="mt-2 text-sm text-muted-foreground">
           {booking.lab?.name ?? "Lab unavailable"} · {booking.className} ·{" "}
           {booking.studentCount} students
         </Text>
         {!isTeacher ? (
-          <Text className="mt-1 text-sm text-slate-400">
+          <Text className="mt-1 text-sm text-muted-foreground">
             Requested by {booking.teacher?.fullName ?? "Unknown"}
           </Text>
         ) : null}
-        <Text className="mt-2 text-sm text-slate-300">
+        <Text className="mt-2 text-sm text-muted-foreground">
           {formatTimestamp(booking.startTime)} –{" "}
           {formatTimestamp(booking.endTime)}
         </Text>
         <View className="mt-2 flex-row flex-wrap items-center gap-2">
-          <Text className="text-xs text-slate-400">
+          <Text className="text-xs text-muted-foreground">
             {booking.items?.length ?? 0} requested item
             {booking.items?.length === 1 ? "" : "s"}
           </Text>
@@ -360,7 +360,7 @@ function BookingCard({
             tone={booking.priority === "urgent" ? "amber" : "gray"}
           />
         </View>
-        <Text className="mt-2 text-xs font-medium text-blue-300">
+        <Text className="mt-2 text-xs font-medium text-link">
           View details
         </Text>
       </Pressable>
@@ -395,15 +395,15 @@ function BookingDetailModal({
       visible={Boolean(bookingId)}
       onRequestClose={onClose}
     >
-      <View className="flex-1 justify-end bg-black/70">
-        <View className="max-h-[90%] rounded-t-3xl border border-slate-700 bg-slate-900 p-5">
+      <View className="flex-1 justify-end bg-overlay">
+        <View className="max-h-[90%] rounded-t-3xl border border-border bg-background p-5">
           <ScrollView>
             <View className="mb-4 flex-row items-center justify-between">
-              <Text className="flex-1 pr-3 text-xl font-bold text-white">
+              <Text className="flex-1 pr-3 text-xl font-bold text-foreground">
                 Booking details
               </Text>
               <Pressable accessibilityRole="button" onPress={onClose}>
-                <Text className="px-2 py-1 text-blue-300">Close</Text>
+                <Text className="px-2 py-1 text-link">Close</Text>
               </Pressable>
             </View>
             {query.isLoading ? (
@@ -411,10 +411,10 @@ function BookingDetailModal({
             ) : null}
             {query.isError ? (
               <Card>
-                <Text className="font-semibold text-red-300">
+                <Text className="font-semibold text-destructive-soft-foreground">
                   Could not load booking details
                 </Text>
-                <Text className="mt-2 text-sm text-slate-300">
+                <Text className="mt-2 text-sm text-muted-foreground">
                   {apiErrorMessage(query.error, "Please try again.")}
                 </Text>
                 <Button
@@ -435,10 +435,10 @@ function BookingDetailModal({
                     tone={booking.priority === "urgent" ? "amber" : "gray"}
                   />
                 </View>
-                <Text className="mb-1 text-lg font-bold text-white">
+                <Text className="mb-1 text-lg font-bold text-foreground">
                   {booking.title}
                 </Text>
-                <Text className="mb-4 text-sm text-blue-200">
+                <Text className="mb-4 text-sm text-link">
                   {booking.topic}
                 </Text>
                 <DetailLine
@@ -470,7 +470,7 @@ function BookingDetailModal({
                   label="Created"
                   value={formatTimestamp(booking.createdAt)}
                 />
-                <Text className="mb-2 mt-4 text-base font-semibold text-white">
+                <Text className="mb-2 mt-4 text-base font-semibold text-foreground">
                   Requested items ·{" "}
                   {booking.items.filter((item) => item.chemicalId).length} chemicals ·{" "}
                   {booking.items.filter((item) => item.equipmentId).length} equipment
@@ -502,19 +502,19 @@ function BookingDetailModal({
                             size={17}
                             color={colors.primaryLight}
                           />
-                          <Text className="ml-2 text-xs uppercase text-slate-400">
+                          <Text className="ml-2 text-xs uppercase text-muted-foreground">
                             {item.chemicalId ? "Chemical" : "Equipment"}
                           </Text>
                         </View>
-                        <Text className="font-medium text-white">{name}</Text>
+                        <Text className="font-medium text-foreground">{name}</Text>
                         <Text
-                          className={`mt-1 text-sm ${isOverStock ? "text-red-300" : "text-slate-300"}`}
+                          className={`mt-1 text-sm ${isOverStock ? "text-destructive-soft-foreground" : "text-muted-foreground"}`}
                         >
                           Requested {item.quantity} {item.unit} · Available{" "}
                           {hasStockHint ? `${available} ${item.unit}` : "—"}
                         </Text>
                         {isOverStock ? (
-                          <Text className="mt-1 text-xs text-red-300">
+                          <Text className="mt-1 text-xs text-destructive-soft-foreground">
                             Requested quantity exceeds current stock.
                           </Text>
                         ) : null}
@@ -522,16 +522,16 @@ function BookingDetailModal({
                     );
                   })
                 ) : (
-                  <Text className="text-sm text-slate-400">
+                  <Text className="text-sm text-muted-foreground">
                     No items were requested.
                   </Text>
                 )}
                 {booking.approvedAt || booking.approvedBy ? (
                   <Card className="mt-3">
-                    <Text className="font-semibold text-white">
+                    <Text className="font-semibold text-foreground">
                       Approval timeline
                     </Text>
-                    <Text className="mt-1 text-sm text-slate-300">
+                    <Text className="mt-1 text-sm text-muted-foreground">
                       {booking.approvedBy?.fullName ?? "Approval recorded"}
                       {booking.approvedAt
                         ? ` · ${formatTimestamp(booking.approvedAt)}`
@@ -547,17 +547,17 @@ function BookingDetailModal({
                 ) : null}
                 {booking.proposedStartTime ? (
                   <Card className="mt-3">
-                    <Text className="font-semibold text-amber-300">
+                    <Text className="font-semibold text-warning-soft-foreground">
                       Reschedule request
                     </Text>
-                    <Text className="mt-1 text-sm text-slate-200">
+                    <Text className="mt-1 text-sm text-foreground">
                       {formatTimestamp(booking.proposedStartTime)}
                       {booking.proposedEndTime
                         ? ` – ${formatTimestamp(booking.proposedEndTime)}`
                         : ""}
                     </Text>
                     {booking.rescheduleNote ? (
-                      <Text className="mt-1 text-sm text-slate-400">
+                      <Text className="mt-1 text-sm text-muted-foreground">
                         {booking.rescheduleNote}
                       </Text>
                     ) : null}
@@ -589,9 +589,9 @@ function BookingDetailModal({
 
 function DetailLine({ label, value }: { label: string; value: string }) {
   return (
-    <View className="mb-3 border-b border-slate-800 pb-3">
-      <Text className="text-xs uppercase text-slate-500">{label}</Text>
-      <Text className="mt-1 text-sm text-slate-100">{value}</Text>
+    <View className="mb-3 border-b border-border pb-3">
+      <Text className="text-xs uppercase text-muted-foreground">{label}</Text>
+      <Text className="mt-1 text-sm text-foreground">{value}</Text>
     </View>
   );
 }
@@ -749,10 +749,10 @@ function TechnicianBookingActions({
         visible={action !== null}
         onRequestClose={closeAction}
       >
-        <View className="flex-1 justify-center bg-black/70 p-5">
-          <View className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
-            <Text className="text-xl font-bold text-white">{actionTitle}</Text>
-            <Text className="mb-4 mt-2 text-sm text-slate-300">
+        <View className="flex-1 justify-center bg-overlay p-5">
+          <View className="rounded-2xl border border-border bg-background p-5">
+            <Text className="text-xl font-bold text-foreground">{actionTitle}</Text>
+            <Text className="mb-4 mt-2 text-sm text-muted-foreground">
               {booking.title}
             </Text>
             {action === "approve" ? (
@@ -775,7 +775,7 @@ function TechnicianBookingActions({
             ) : null}
             {action === "complete" ? (
               <View className="mb-4 flex-row items-center justify-between">
-                <Text className="mr-3 flex-1 text-sm text-slate-200">
+                <Text className="mr-3 flex-1 text-sm text-foreground">
                   Deduct requested items from inventory
                 </Text>
                 <Switch
@@ -787,12 +787,12 @@ function TechnicianBookingActions({
               </View>
             ) : null}
             {validationError ? (
-              <Text className="mb-3 text-sm text-red-300">
+              <Text className="mb-3 text-sm text-destructive-soft-foreground">
                 {validationError}
               </Text>
             ) : null}
             {mutationError ? (
-              <Text className="mb-3 text-sm text-red-300">{mutationError}</Text>
+              <Text className="mb-3 text-sm text-destructive-soft-foreground">{mutationError}</Text>
             ) : null}
             <View className="flex-row gap-2">
               <Button
@@ -849,10 +849,10 @@ function CancelBookingModal({
       visible={booking !== null}
       onRequestClose={onClose}
     >
-      <View className="flex-1 justify-center bg-black/70 p-5">
-        <View className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
-          <Text className="text-xl font-bold text-white">Cancel booking?</Text>
-          <Text className="mb-4 mt-2 text-sm text-slate-300">
+      <View className="flex-1 justify-center bg-overlay p-5">
+        <View className="rounded-2xl border border-border bg-background p-5">
+          <Text className="text-xl font-bold text-foreground">Cancel booking?</Text>
+          <Text className="mb-4 mt-2 text-sm text-muted-foreground">
             {booking?.title}
           </Text>
           <Input
@@ -863,10 +863,10 @@ function CancelBookingModal({
             placeholder="Why is this booking being cancelled?"
           />
           {validationError ? (
-            <Text className="mb-3 text-sm text-red-300">{validationError}</Text>
+            <Text className="mb-3 text-sm text-destructive-soft-foreground">{validationError}</Text>
           ) : null}
           {error ? (
-            <Text className="mb-3 text-sm text-red-300">{error}</Text>
+            <Text className="mb-3 text-sm text-destructive-soft-foreground">{error}</Text>
           ) : null}
           <View className="flex-row gap-2">
             <Button
